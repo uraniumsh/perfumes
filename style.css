@@ -10,7 +10,7 @@
     --accent: #007aff; /* Azul clásico estilo Apple/Uranium */
     --danger: #ff3b30;
     --success: #34c759;
-    --border-radius: 20px;
+    --border-radius: 4px;
     --glass-blur: blur(20px);
 }
 
