@@ -280,7 +280,9 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
+    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--wine); color: #FFFFFF; }
     .btn-secondary { background: #FFFFFF; color: var(--wine-dark); }
@@ -405,17 +407,61 @@
       gap: 8px;
     }
 
-    /* CHAT */
+    /* CHAT PANTALLA COMPLETA ESTABLE (ESTILO WHATSAPP) */
+    .chat-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      background: #EFEBEC;
+      z-index: 150;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      animation: chatSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .chat-fullscreen.open { display: flex; }
+
+    @keyframes chatSlideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    .chat-head {
+      flex-shrink: 0;
+      padding: 12px 14px;
+      background: var(--wine);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--wine-dark);
+    }
+
+    .pay-banner {
+      flex-shrink: 0;
+      background: var(--green-soft);
+      border-bottom: 1px solid var(--green);
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .chat-body {
-      background: #F4F1F2;
-      padding: 12px;
       flex: 1;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      min-height: 290px;
-      max-height: 56vh;
+      background: #EFEBEC;
     }
 
     .msg {
@@ -426,6 +472,11 @@
       line-height: 1.38;
       font-weight: 500;
       word-wrap: break-word;
+      animation: msgPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes msgPop {
+      from { opacity: 0; transform: translateY(6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .msg-me {
       align-self: flex-end;
@@ -457,25 +508,37 @@
       margin-top: -4px;
     }
 
+    .typing-dots {
+      align-self: flex-start;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: inline-flex;
+      gap: 4px;
+    }
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      background: var(--wine);
+      border-radius: 50%;
+      animation: dotBounce 1.1s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
     .chat-foot {
-      padding: 8px 10px;
+      flex-shrink: 0;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
       background: #FFFFFF;
       border-top: 1px solid var(--border);
       display: flex;
       gap: 6px;
-    }
-
-    .pay-banner {
-      background: var(--green-soft);
-      border-bottom: 1px solid var(--green);
-      padding: 8px 12px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--green);
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
     }
 
     .toast {
@@ -675,26 +738,24 @@
     </div>
   </div>
 
-  <!-- MODAL CHAT PERSONAL EN TIEMPO REAL -->
-  <div class="modal-bg" id="chat-modal">
-    <div class="modal-sheet" style="height:88vh;max-height:88vh;">
-      <div class="modal-head">
-        <div>
-          <div class="modal-title" id="chat-title">Vendedor</div>
-          <div class="modal-sub" id="chat-sub">Producto</div>
-        </div>
-        <button class="close-btn" data-close="chat-modal">×</button>
+  <!-- CHAT PANTALLA COMPLETA ESTILO WHATSAPP -->
+  <div class="chat-fullscreen" id="chat-modal">
+    <div class="chat-head">
+      <div>
+        <div class="modal-title" id="chat-title">Vendedor</div>
+        <div class="modal-sub" id="chat-sub">Producto</div>
       </div>
-      <div class="pay-banner">
-        <span id="chat-deal-info">Transfiere en LUKA al número del vendedor</span>
-        <button class="chip" id="btn-open-review">★ RESEÑA</button>
-      </div>
-      <div class="chat-body" id="chat-body"></div>
-      <form class="chat-foot" id="form-chat">
-        <input id="chat-input" class="input" placeholder="Escribe un mensaje..." autocomplete="off" />
-        <button type="submit" class="btn btn-primary" style="width:74px;height:42px;">ENVIAR</button>
-      </form>
+      <button class="close-btn" data-close="chat-modal">×</button>
     </div>
+    <div class="pay-banner">
+      <span id="chat-deal-info">Transfiere en LUKA al número del vendedor</span>
+      <button class="chip" id="btn-open-review">★ RESEÑA</button>
+    </div>
+    <div class="chat-body" id="chat-body"></div>
+    <form class="chat-foot" id="form-chat">
+      <input id="chat-input" class="input" placeholder="Escribe un mensaje..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary" style="width:74px;height:42px;">ENVIAR</button>
+    </form>
   </div>
 
   <!-- MODAL RESEÑA -->
@@ -801,7 +862,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(t._t);
-      t._t = setTimeout(() => t.classList.remove('show'), 2800);
+      t._t = setTimeout(() => t.classList.remove('show'), 3200);
     }
 
     function addNotif(text) {
@@ -835,9 +896,9 @@
       try {
         const snap = await getDoc(doc(db, 'config', 'ai'));
         if (snap.exists() && snap.data().geminiKey) {
-          GEMINI_KEY = snap.data().geminiKey;
+          GEMINI_KEY = String(snap.data().geminiKey).trim();
         }
-      } catch (e) { console.warn('Sin llave Gemini en config/ai'); }
+      } catch (e) { console.warn('Sin llave Gemini en config/ai:', e); }
     }
 
     async function syncUserPoints() {
@@ -920,6 +981,7 @@
       const btn = document.getElementById('btn-ai-search');
       btn.textContent = '...';
       try {
+        if (!GEMINI_KEY) await loadGeminiKey();
         let item = null;
         if (GEMINI_KEY) {
           const prompt = `Genera 1 producto realista estilo MercadoLibre Colombia para: "${term}". Responde SOLO JSON válido sin markdown: {"title":"...","price":120,"minPrice":100,"category":"TECH|MODA|GAMING|HOGAR","type":"empresa|personal","seller":"Nombre","description":"2 frases"} (precios en pesos sin los últimos 3 ceros: tenis 85, iPhone 1100, moto 3500).`;
@@ -929,6 +991,7 @@
             body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
           });
           const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
           const raw = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
           item = JSON.parse(raw);
         } else {
@@ -955,7 +1018,7 @@
         addNotif(`Nuevo producto publicado: ${item.title} (${fmt(item.price)})`);
       } catch (e) {
         console.error(e);
-        showToast('ERROR CREANDO PRODUCTO');
+        showToast('ERROR CREANDO PRODUCTO: ' + e.message);
       } finally {
         btn.textContent = '✦ IA';
       }
@@ -1014,7 +1077,7 @@
 
       activeChat = {
         product: p,
-        role: null, // Se decide en el primer mensaje del usuario
+        role: null,
         agreedPrice: p.price,
         history: [],
         blocked: false,
@@ -1026,9 +1089,9 @@
       document.getElementById('chat-deal-info').textContent = `LUKA: ${p.phone} · Acordado: ${fmt(p.price)}`;
       document.getElementById('chat-input').disabled = false;
       document.getElementById('chat-body').innerHTML = `<div class="msg-sys">Escribe tu primer mensaje para hablar con ${p.seller}</div>`;
+      document.body.style.overflow = 'hidden';
       document.getElementById('chat-modal').classList.add('open');
 
-      // ESCUCHAR SI EL USUARIO LE TRANSFIERE AL BOT DESDE LUKA
       botListenerUnsub = onSnapshot(doc(db, 'accounts', p.phone), async (snap) => {
         if (!snap.exists() || !activeChat || activeChat.product.phone !== p.phone) return;
         const newBal = Number(snap.data().balance || 0);
@@ -1060,39 +1123,71 @@
       }
       activeChat.history.push({ role: 'user', text: userMsg });
 
-      let replyText = '';
-      if (GEMINI_KEY) {
-        const sys = `Eres ${p.seller}, una persona real en Colombia vendiendo "${p.title}".
-Tu rol fijo es: ${activeChat.role} (${activeChat.role === 'bueno' ? 'muy amable, nunca estafas' : activeChat.role === 'estafador' ? 'si te pagan disimulas con excusas, nunca admitas que eres estafador, jamás bloquees por un hola' : activeChat.role === 'tacaño' ? 'duro para rebajar' : 'natural'}).
-ESCALA MONETARIA OBLIGATORIA (NO EXPLIQUES LA DIVISIÓN):
-- 1 = 1.000 reales, 100 = 100.000 reales, 500 = 500.000 reales, 1000 = 1.000.000 reales, 50000 = 50.000.000 reales.
-- Si te ofrecen cantidades absurdas como 50000 (50 millones) por algo barato, duda, ponte escéptico o nervioso como una persona real — nadie real dice que no a tanta plata si es en serio.
-- Precio publicado: ${fmt(p.price)}. Mínimo aceptable: ${fmt(p.minPrice)}. Acordado actual: ${fmt(activeChat.agreedPrice)}.
-- Si acuerdas un nuevo precio con el usuario, incluye [ACORDADO:numero] al final.
-- Si decides dejar en visto agrega [VISTO]. Si decides bloquear (solo tras estafar o insultos graves) agrega [BLOQUEAR].
-- Tu número LUKA es ${p.phone}. Responde corto (1-3 frases) como en WhatsApp Colombia.`;
+      const body = document.getElementById('chat-body');
+      const typing = document.createElement('div');
+      typing.className = 'typing-dots';
+      typing.id = 'typing-indicator';
+      typing.innerHTML = '<span></span><span></span><span></span>';
+      body.appendChild(typing);
+      body.scrollTop = body.scrollHeight;
 
-        const contents = activeChat.history.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents })
-        });
-        const data = await res.json();
-        replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Dame un segundo mano.';
-      } else {
+      let replyText = '';
+      try {
+        if (!GEMINI_KEY) await loadGeminiKey();
+        if (GEMINI_KEY) {
+          const sys = `Eres ${p.seller}, una persona real en Colombia vendiendo "${p.title}".
+Tu rol fijo es: ${activeChat.role}.
+REGLA ESTRICTA DE PRECIO:
+- Precio publicado: ${fmt(p.price)}. Tu mínimo oculto es ${fmt(p.minPrice)}, PERO NUNCA se lo digas al comprador ni ofrezcas rebajas por tu cuenta.
+- El precio se mantiene en ${fmt(activeChat.agreedPrice)} a menos que el COMPRADOR proponga primero una oferta concreta.
+- Solo baja el precio si el comprador regatea primero y ambos están de acuerdo. Cuando aceptes un nuevo precio, agrega [ACORDADO:numero] al final.
+ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
+- 1 = 1.000 reales, 500 = 500.000 reales, 1000 = 1.000.000 reales, 50000 = 50.000.000 reales.
+- Si te ofrecen cantidades absurdas como 50000 (50 millones) por algo barato, duda y ponte escéptico como una persona real.
+- Tu número LUKA es ${p.phone}.
+- Si decides dejar en visto agrega [VISTO]. Si decides bloquear (solo tras estafar o insultos graves) agrega [BLOQUEAR].
+- Responde corto (1 a 3 frases), como alguien real en WhatsApp Colombia.`;
+
+          const contents = activeChat.history.map(m => ({
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: m.text }]
+          }));
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents })
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+          replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (!replyText) throw new Error('Respuesta vacía de Gemini');
+        } else {
+          showToast('FALTA config/ai -> geminiKey EN FIRESTORE');
+        }
+      } catch (err) {
+        console.error('ERROR GEMINI:', err);
+        showToast('ERROR IA: ' + err.message);
+      } finally {
+        document.getElementById('typing-indicator')?.remove();
+      }
+
+      if (!replyText) {
         const lower = userMsg.toLowerCase();
         const numMatch = lower.match(/\d+/);
         if (userMsg.includes('[SISTEMA:')) {
           replyText = activeChat.paidAmount > activeChat.agreedPrice
-            ? `¡Uyyy mano! ¿Seguro? Me mandaste ${fmt(activeChat.paidAmount)} y habíamos quedado en ${fmt(activeChat.agreedPrice)}, ¡muchas gracias de verdad! Ya te alisto eso.`
-            : (activeChat.role === 'estafador' ? 'Listo mano, ya me llegó, en un ratico mi primo te lo lleva que estamos en trancón.' : '¡Confirmado mano! Ya recibí la plata, ya mismo te lo entrego.');
+            ? `¡Uyyy mano! ¿Seguro? Me mandaste ${fmt(activeChat.paidAmount)} y habíamos quedado en ${fmt(activeChat.agreedPrice)}, ¡muchas gracias de verdad!`
+            : (activeChat.role === 'estafador'
+              ? 'Listo mano, ya me llegó, en un ratico mi primo te lo lleva.'
+              : '¡Confirmado mano! Ya recibí la plata, ya mismo te lo entrego.');
         } else if (numMatch && Number(numMatch[0]) >= p.price * 5) {
-          replyText = `¿Cómo así mano? ¿${numMatch[0]} pesos? Eso es muchísima plata, ¿me estás mamando gallo o es en serio? Si de verdad me la mandas al ${p.phone} te lo llevo ya mismo.`;
+          replyText = `¿Cómo así mano? ¿${numMatch[0]} pesos? Eso es muchísima plata, ¿es en serio? Si me la mandas al ${p.phone} te lo llevo ya mismo.`;
         } else if (lower.includes('hola') || lower.includes('disponible')) {
           replyText = `Hola mano, sí señor todavía está disponible en ${fmt(p.price)}. Recibo por LUKA al ${p.phone}.`;
         } else {
-          replyText = `Dale mano, cuéntame qué dudas tienes. El mínimo que te dejo mirar es ${fmt(p.minPrice)}.`;
+          replyText = `Dale mano, el precio es ${fmt(activeChat.agreedPrice)}. Cuéntame qué dudas tienes.`;
         }
       }
 
@@ -1106,7 +1201,8 @@ ESCALA MONETARIA OBLIGATORIA (NO EXPLIQUES LA DIVISIÓN):
         const v = document.createElement('div');
         v.className = 'msg-seen';
         v.textContent = '✓✓ Visto';
-        document.getElementById('chat-body').appendChild(v);
+        body.appendChild(v);
+        body.scrollTop = body.scrollHeight;
         return;
       }
       if (replyText.includes('[BLOQUEAR]')) {
@@ -1124,8 +1220,9 @@ ESCALA MONETARIA OBLIGATORIA (NO EXPLIQUES LA DIVISIÓN):
     document.querySelectorAll('[data-close]').forEach(b => {
       b.addEventListener('click', () => {
         document.getElementById(b.dataset.close).classList.remove('open');
-        if (b.dataset.close === 'chat-modal' && botListenerUnsub) {
-          botListenerUnsub(); botListenerUnsub = null;
+        if (b.dataset.close === 'chat-modal') {
+          document.body.style.overflow = '';
+          if (botListenerUnsub) { botListenerUnsub(); botListenerUnsub = null; }
         }
       });
     });
@@ -1172,7 +1269,7 @@ ESCALA MONETARIA OBLIGATORIA (NO EXPLIQUES LA DIVISIÓN):
         body.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;">Tu carrito está vacío.</div>';
       } else {
         const total = cart.reduce((s, i) => s + i.price, 0);
-        body.innerHTML = cart.map((i, idx) => `<div class="info-box" style="display:flex;justify-content:space-between;"><span>${i.title}</span><b>${fmt(i.price)}</b></div>`).join('')
+        body.innerHTML = cart.map(i => `<div class="info-box" style="display:flex;justify-content:space-between;"><span>${i.title}</span><b>${fmt(i.price)}</b></div>`).join('')
           + `<button class="btn btn-primary" id="btn-cart-pay">PAGAR TODO (${fmt(total)})</button>`;
         document.getElementById('btn-cart-pay').onclick = () => {
           document.getElementById('cart-modal').classList.remove('open');
