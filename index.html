@@ -673,6 +673,7 @@
           <div style="font-weight:800;margin-bottom:4px;" id="d-seller">Vendedor</div>
           <div style="font-size:11px;color:var(--muted);" id="d-phone-line"></div>
           <div style="margin-top:8px;" id="d-desc"></div>
+          <div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--green);" id="d-utility"></div>
         </div>
         <div id="d-actions-empresa" class="row-2" style="display:none;">
           <button class="btn btn-soft" id="btn-add-cart">AÑADIR AL CARRITO</button>
@@ -819,7 +820,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, getDocs, onSnapshot, query, where
+      getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, getDocs, onSnapshot, query, where, arrayUnion
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -845,17 +846,56 @@
     let selectedProduct = null;
     let checkoutAmount = 0;
     let checkoutLabel = '';
+    let checkoutItems = [];
     let activeChat = null;
     let botListenerUnsub = null;
     let lastKnownBotBalance = 0;
 
+    // UTILIDAD PARA TRABAJO.HTML SEGÚN CATEGORÍA
+    function getWorkUtility(product) {
+      if (product.workUtility) return product.workUtility;
+      const cat = (product.category || '').toUpperCase();
+      if (cat === 'TECH') return { stat: 'productividad', bonus: 12, label: '+12% productividad laboral' };
+      if (cat === 'MODA') return { stat: 'presentacion', bonus: 10, label: '+10% buena presentación' };
+      if (cat === 'HOGAR') return { stat: 'energia', bonus: 15, label: '+15% recuperación de energía' };
+      if (cat === 'GAMING') return { stat: 'estres', bonus: -15, label: '-15% estrés fuera de turno' };
+      return { stat: 'general', bonus: 5, label: '+5% bienestar general' };
+    }
+
+    // GUARDAR COMPRA EN INVENTARIO DEL USUARIO PARA TRABAJO.HTML
+    async function saveToWorkInventory(items) {
+      if (!currentUser || !items || !items.length) return;
+      try {
+        const records = items.map(p => ({
+          productId: p.id,
+          title: p.title,
+          category: p.category || 'GENERAL',
+          pricePaid: Number(p.price || 0),
+          seller: p.seller || 'Mercado LUKA',
+          workUtility: getWorkUtility(p),
+          purchasedAt: Date.now()
+        }));
+        await updateDoc(doc(db, 'accounts', currentUser.phone), {
+          inventory: arrayUnion(...records)
+        });
+        for (const r of records) {
+          await addDoc(collection(db, 'market_purchases'), {
+            userPhone: currentUser.phone,
+            ...r
+          });
+        }
+      } catch (e) {
+        console.warn('No se pudo guardar en inventario:', e);
+      }
+    }
+
     const SEED_PRODUCTS = [
-      { id: 'p1', title: 'AirPods Pro 2da Gen Sellados', price: 150, minPrice: 135, category: 'TECH', type: 'empresa', seller: 'TechStore LUKA', phone: '3104829104', rating: 4.9, image: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=400&q=80', description: 'Originales con garantía de 12 meses y entrega inmediata.' },
-      { id: 'p2', title: 'Tenis Nike Air Force 1 Blancos', price: 85, minPrice: 70, category: 'MODA', type: 'empresa', seller: 'Moda Urbana SAS', phone: '3147738291', rating: 4.8, image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80', description: 'Nuevos en caja, todas las tallas disponibles.' },
-      { id: 'p3', title: 'Parlante JBL Charge 5', price: 500, minPrice: 430, category: 'TECH', type: 'personal', seller: 'Brayan Gómez', phone: '3205541182', rating: 4.5, image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80', description: 'Sonido potente, poco uso, entrego con cargador.' },
-      { id: 'p4', title: 'Control PS5 DualSense', price: 65, minPrice: 55, category: 'GAMING', type: 'empresa', seller: 'GamerZone CO', phone: '3119827364', rating: 4.9, image: 'https://images.unsplash.com/photo-1606318801954-d46d46d3360a?w=400&q=80', description: 'Original Sony sellado en caja.' },
-      { id: 'p5', title: 'iPhone 13 128GB Libre', price: 1100, minPrice: 950, category: 'TECH', type: 'personal', seller: 'Camila Torres', phone: '3158832219', rating: 4.6, image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=80', description: 'Batería al 91%, sin golpes, nunca reparado.' },
-      { id: 'p6', title: 'Cafetera Eléctrica Programable', price: 95, minPrice: 80, category: 'HOGAR', type: 'empresa', seller: 'HogarPlus', phone: '3182294401', rating: 4.7, image: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=400&q=80', description: 'Filtro permanente y jarra de vidrio de 12 tazas.' }
+      { id: 'p1', title: 'AirPods Pro 2da Gen Sellados', price: 150, minPrice: 135, category: 'TECH', type: 'empresa', seller: 'TechStore LUKA', phone: '3104829104', rating: 4.9, image: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=400&q=80', description: 'Originales con garantía de 12 meses y entrega inmediata.', workUtility: { stat: 'concentracion', bonus: 12, label: '+12% concentración en el trabajo' } },
+      { id: 'p2', title: 'Tenis Nike Air Force 1 Blancos', price: 85, minPrice: 70, category: 'MODA', type: 'empresa', seller: 'Moda Urbana SAS', phone: '3147738291', rating: 4.8, image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80', description: 'Nuevos en caja, todas las tallas disponibles.', workUtility: { stat: 'presentacion', bonus: 10, label: '+10% buena presentación' } },
+      { id: 'p3', title: 'Parlante JBL Charge 5', price: 500, minPrice: 430, category: 'TECH', type: 'personal', seller: 'Brayan Gómez', phone: '3205541182', rating: 4.5, image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80', description: 'Sonido potente, poco uso, entrego con cargador.', workUtility: { stat: 'animo', bonus: 14, label: '+14% ánimo en el turno' } },
+      { id: 'p4', title: 'Control PS5 DualSense', price: 65, minPrice: 55, category: 'GAMING', type: 'empresa', seller: 'GamerZone CO', phone: '3119827364', rating: 4.9, image: 'https://images.unsplash.com/photo-1606318801954-d46d46d3360a?w=400&q=80', description: 'Original Sony sellado en caja.', workUtility: { stat: 'estres', bonus: -18, label: '-18% estrés al descansar' } },
+      { id: 'p5', title: 'iPhone 13 128GB Libre', price: 1100, minPrice: 950, category: 'TECH', type: 'personal', seller: 'Camila Torres', phone: '3158832219', rating: 4.6, image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=80', description: 'Batería al 91%, sin golpes, nunca reparado.', workUtility: { stat: 'productividad', bonus: 20, label: '+20% productividad diaria' } },
+      { id: 'p6', title: 'Cafetera Eléctrica Programable', price: 95, minPrice: 80, category: 'HOGAR', type: 'empresa', seller: 'HogarPlus', phone: '3182294401', rating: 4.7, image: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=400&q=80', description: 'Filtro permanente y jarra de vidrio de 12 tazas.', workUtility: { stat: 'energia', bonus: 22, label: '+22% energía matutina' } }
     ];
 
     function showToast(msg) {
@@ -976,16 +1016,16 @@
       });
     }
 
-    // GENERAR PRODUCTO REAL CON IA + CREAR SU CUENTA LUKA
-    async function generateProductWithAI(searchTerm) {
-      const term = searchTerm || 'gadget tecnológico o tenis';
+    // GENERAR PRODUCTO REAL CON IA + CREAR SU CUENTA LUKA (también se llama automático)
+    async function generateProductWithAI(searchTerm, silent = false) {
+      const term = searchTerm || ['laptop', 'gorra urbana', 'silla gamer', 'termo térmico', 'reloj digital', 'lámpara de escritorio'][Math.floor(Math.random() * 6)];
       const btn = document.getElementById('btn-ai-search');
-      btn.textContent = '...';
+      if (!silent) btn.textContent = '...';
       try {
         if (!GEMINI_KEY) await loadGeminiKey();
         let item = null;
         if (GEMINI_KEY) {
-          const prompt = `Genera 1 producto realista estilo MercadoLibre Colombia para: "${term}". Responde SOLO JSON válido sin markdown: {"title":"...","price":120,"minPrice":100,"category":"TECH|MODA|GAMING|HOGAR","type":"empresa|personal","seller":"Nombre","description":"2 frases"} (precios en pesos sin los últimos 3 ceros: tenis 85, iPhone 1100, moto 3500).`;
+          const prompt = `Genera 1 producto realista para un marketplace en Colombia sobre: "${term}". Responde SOLO JSON válido sin markdown: {"title":"...","price":120,"minPrice":100,"category":"TECH|MODA|GAMING|HOGAR","type":"empresa|personal","seller":"Nombre","description":"2 frases"}. Escala de precios normal de este país: café 2, camiseta 45, tenis 85, audífonos 150, celular 1100.`;
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_KEY}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1009,19 +1049,19 @@
         item.id = 'ai_' + Date.now();
         item.phone = '3' + String(Math.floor(100000000 + Math.random() * 899999999));
         item.rating = 4.6;
+        item.workUtility = getWorkUtility(item);
         item.image = `https://placehold.co/400x400/F9ECEE/722F37?text=${encodeURIComponent(item.title.slice(0, 14))}`;
 
         await ensureBotAccount(item.phone, item.seller, item.type);
         await setDoc(doc(db, 'market_products', item.id), item);
         products.unshift(item);
         renderProducts();
-        showToast(`PRODUCTO CREADO: ${item.title}`);
+        if (!silent) showToast(`PRODUCTO CREADO: ${item.title}`);
         addNotif(`Nuevo producto publicado: ${item.title} (${fmt(item.price)})`);
       } catch (e) {
-        console.error(e);
-        showToast('ERROR CREANDO PRODUCTO: ' + e.message);
+        if (!silent) showToast('ERROR CREANDO PRODUCTO: ' + e.message);
       } finally {
-        btn.textContent = '✦ IA';
+        if (!silent) btn.textContent = '✦ IA';
       }
     }
 
@@ -1037,6 +1077,8 @@
       document.getElementById('d-seller').textContent = selectedProduct.seller;
       document.getElementById('d-phone-line').textContent = `Cuenta LUKA: ${selectedProduct.phone}`;
       document.getElementById('d-desc').textContent = selectedProduct.description || '';
+      const util = getWorkUtility(selectedProduct);
+      document.getElementById('d-utility').textContent = `Utilidad en Trabajo: ${util.label}`;
 
       const isEmp = selectedProduct.type === 'empresa';
       document.getElementById('d-actions-empresa').style.display = isEmp ? 'grid' : 'none';
@@ -1049,9 +1091,10 @@
       document.getElementById('detail-modal').classList.add('open');
     }
 
-    function openCheckout(amount, label) {
+    function openCheckout(amount, label, items = []) {
       checkoutAmount = amount;
       checkoutLabel = label;
+      checkoutItems = items;
       const pts = currentUser?.points || 0;
       document.getElementById('chk-summary').textContent = `${label} · Total: ${fmt(amount)}`;
       document.getElementById('chk-pts-avail').textContent = pts;
@@ -1082,7 +1125,8 @@
         agreedPrice: p.price,
         history: [],
         blocked: false,
-        paidAmount: 0
+        paidAmount: 0,
+        savedToInv: false
       };
 
       document.getElementById('chat-title').textContent = p.seller;
@@ -1102,7 +1146,18 @@
           activeChat.paidAmount = +(activeChat.paidAmount + received).toFixed(2);
           appendChatMsg(`✓ Pago LUKA detectado: ${fmt(received)} recibidos por ${p.seller}`, 'msg-sys');
           addNotif(`Transferiste ${fmt(received)} a ${p.seller} (${p.phone})`);
-          await replyFromAI(`[SISTEMA: El comprador ACABA DE TRANSFERIR ${fmt(received)} reales a tu cuenta LUKA. El precio acordado era ${fmt(activeChat.agreedPrice)}. Si pagó DE MÁS (ej: acordaron 500 y mandó 1000), reacciona agradeciendo muchísimo o sorprendido. Si eres estafador, NO lo admitas: disimula con excusas.]`);
+
+          // Si pagó al menos lo acordado, lo guardamos en su inventario para trabajo.html
+          if (!activeChat.savedToInv && activeChat.paidAmount >= activeChat.agreedPrice) {
+            activeChat.savedToInv = true;
+            await saveToWorkInventory([{ ...p, price: activeChat.agreedPrice }]);
+          }
+
+          const isHuge = received >= activeChat.agreedPrice * 3;
+          const sysNote = isHuge
+            ? `[EVENTO: El comprador te acaba de transferir $${received.toFixed(2)} a tu cuenta LUKA (muchísimo más que el precio acordado de $${activeChat.agreedPrice.toFixed(2)}, como una donación enorme). Si tu rol es bueno, formal o accesible, agradécele muchísimo con emoción real y NUNCA lo dejes en visto ni lo bloquees.]`
+            : `[EVENTO: El comprador te acaba de transferir $${received.toFixed(2)} a tu cuenta LUKA. El precio acordado es $${activeChat.agreedPrice.toFixed(2)}. Si pagó de más, agradécele con sinceridad.]`;
+          await replyFromAI(sysNote, true);
         }
       });
     }
@@ -1116,7 +1171,7 @@
       b.scrollTop = b.scrollHeight;
     }
 
-    async function replyFromAI(userMsg) {
+    async function replyFromAI(userMsg, isPaymentEvent = false) {
       const p = activeChat.product;
       if (!activeChat.role) {
         const roles = ['bueno', 'formal', 'estafador', 'tacaño', 'accesible'];
@@ -1136,18 +1191,18 @@
       try {
         if (!GEMINI_KEY) await loadGeminiKey();
         if (GEMINI_KEY) {
-          const sys = `Eres ${p.seller}, una persona real en Colombia vendiendo "${p.title}".
-Tu rol fijo es: ${activeChat.role}.
-REGLA ESTRICTA DE PRECIO:
-- Precio publicado: ${fmt(p.price)}. Tu mínimo oculto es ${fmt(p.minPrice)}, PERO NUNCA se lo digas al comprador ni ofrezcas rebajas por tu cuenta.
-- El precio se mantiene en ${fmt(activeChat.agreedPrice)} a menos que el COMPRADOR proponga primero una oferta concreta.
-- Solo baja el precio si el comprador regatea primero y ambos están de acuerdo. Cuando aceptes un nuevo precio, agrega [ACORDADO:numero] al final.
-ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
-- 1 = 1.000 reales, 500 = 500.000 reales, 1000 = 1.000.000 reales, 50000 = 50.000.000 reales.
-- Si te ofrecen cantidades absurdas como 50000 (50 millones) por algo barato, duda y ponte escéptico como una persona real.
+          const sys = `Eres ${p.seller}, una persona real en Colombia vendiendo "${p.title}" en Mercado LUKA.
+Tu personalidad fija es: ${activeChat.role} (${activeChat.role === 'bueno' ? 'muy buena persona, amable y agradecida, jamás estafas ni dejas en visto cuando te pagan o regalan plata' : activeChat.role === 'estafador' ? 'si te pagan disimulas con excusas realistas, nunca admitas que estafas, jamás bloquees por saludar' : activeChat.role === 'tacaño' ? 'duro para rebajar pero educado' : 'natural y respetuoso'}).
+MONEDA NORMAL DE TU PAÍS (ASÚMELA SIN EXPLICAR NADA, NUNCA DIGAS QUE SE DIVIDIDIÓ NI PREGUNTES POR ESO):
+- En este país el dinero funciona directamente en esta escala: un café cuesta $2, un almuerzo $15, unos tenis $85, unos audífonos $150, un celular bueno $1.000, una moto $3.500 y $20.000 es una fortuna enorme.
+- Si te ofrecen $1.000 por algo que vale $100, sabes que te están ofreciendo una suma altísima de dinero y reaccionas con asombro real o escepticismo respetuoso.
+- Si te hacen una donación o te pagan muchísimo de más (como $1.000, $5.000 o $20.000) y NO eres estafador, agradécelo de corazón, emociónate y NUNCA dejes en visto.
+REGLA DE PRECIO:
+- Precio publicado: ${fmt(p.price)}. Tu mínimo oculto es ${fmt(p.minPrice)}, NUNCA lo menciones ni ofrezcas rebajas por tu cuenta.
+- Solo bajas el precio si el comprador regatea primero y ambos están de acuerdo; cuando aceptes, añade [ACORDADO:numero] al final.
 - Tu número LUKA es ${p.phone}.
-- Si decides dejar en visto agrega [VISTO]. Si decides bloquear (solo tras estafar o insultos graves) agrega [BLOQUEAR].
-- Responde corto (1 a 3 frases), como alguien real en WhatsApp Colombia.`;
+- Solo usa [VISTO] si tienes un motivo real (no cuando te acaban de pagar o donar si eres buena persona). Solo usa [BLOQUEAR] tras insultos graves o después de estafar siendo estafador.
+- Responde corto (1 a 3 frases), natural como WhatsApp Colombia.`;
 
           const contents = activeChat.history.map(m => ({
             role: m.role === 'user' ? 'user' : 'model',
@@ -1176,15 +1231,10 @@ ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
 
       if (!replyText) {
         const lower = userMsg.toLowerCase();
-        const numMatch = lower.match(/\d+/);
-        if (userMsg.includes('[SISTEMA:')) {
+        if (isPaymentEvent) {
           replyText = activeChat.paidAmount > activeChat.agreedPrice
-            ? `¡Uyyy mano! ¿Seguro? Me mandaste ${fmt(activeChat.paidAmount)} y habíamos quedado en ${fmt(activeChat.agreedPrice)}, ¡muchas gracias de verdad!`
-            : (activeChat.role === 'estafador'
-              ? 'Listo mano, ya me llegó, en un ratico mi primo te lo lleva.'
-              : '¡Confirmado mano! Ya recibí la plata, ya mismo te lo entrego.');
-        } else if (numMatch && Number(numMatch[0]) >= p.price * 5) {
-          replyText = `¿Cómo así mano? ¿${numMatch[0]} pesos? Eso es muchísima plata, ¿es en serio? Si me la mandas al ${p.phone} te lo llevo ya mismo.`;
+            ? `¡Uyyy no lo puedo creer! Muchas gracias de verdad, me mandaste ${fmt(activeChat.paidAmount)} y era ${fmt(activeChat.agreedPrice)}. ¡Qué detallazo, Dios te lo multiplique!`
+            : '¡Confirmado mano! Ya recibí la plata, ya mismo te lo entrego.';
         } else if (lower.includes('hola') || lower.includes('disponible')) {
           replyText = `Hola mano, sí señor todavía está disponible en ${fmt(p.price)}. Recibo por LUKA al ${p.phone}.`;
         } else {
@@ -1198,7 +1248,8 @@ ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
         document.getElementById('chat-deal-info').textContent = `LUKA: ${p.phone} · Acordado: ${fmt(activeChat.agreedPrice)}`;
         replyText = replyText.replace(dealMatch[0], '').trim();
       }
-      if (replyText.includes('[VISTO]')) {
+      // Si es evento de pago/donación y el vendedor no es estafador, nunca deja en visto
+      if (replyText.includes('[VISTO]') && !(isPaymentEvent && activeChat.role !== 'estafador')) {
         const v = document.createElement('div');
         v.className = 'msg-seen';
         v.textContent = '✓✓ Visto';
@@ -1206,7 +1257,7 @@ ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
         body.scrollTop = body.scrollHeight;
         return;
       }
-      if (replyText.includes('[BLOQUEAR]')) {
+      if (replyText.includes('[BLOQUEAR]') && !(isPaymentEvent && activeChat.role !== 'estafador')) {
         activeChat.blocked = true;
         document.getElementById('chat-input').disabled = true;
         appendChatMsg('Este usuario te ha bloqueado.', 'msg-sys');
@@ -1253,7 +1304,7 @@ ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
 
     document.getElementById('search-input').addEventListener('input', renderProducts);
     document.getElementById('btn-ai-search').addEventListener('click', () => {
-      generateProductWithAI(document.getElementById('search-input').value.trim());
+      generateProductWithAI(document.getElementById('search-input').value.trim(), false);
     });
 
     document.getElementById('btn-open-pts').addEventListener('click', () => { syncUserPoints(); document.getElementById('pts-modal').classList.add('open'); });
@@ -1274,7 +1325,7 @@ ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
           + `<button class="btn btn-primary" id="btn-cart-pay">PAGAR TODO (${fmt(total)})</button>`;
         document.getElementById('btn-cart-pay').onclick = () => {
           document.getElementById('cart-modal').classList.remove('open');
-          openCheckout(total, `Carrito (${cart.length} items)`);
+          openCheckout(total, `Carrito (${cart.length} items)`, [...cart]);
         };
       }
       document.getElementById('cart-modal').classList.add('open');
@@ -1292,7 +1343,7 @@ ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
     document.getElementById('btn-buy-now').addEventListener('click', () => {
       if (!selectedProduct) return;
       document.getElementById('detail-modal').classList.remove('open');
-      openCheckout(selectedProduct.price, selectedProduct.title);
+      openCheckout(selectedProduct.price, selectedProduct.title, [selectedProduct]);
     });
 
     document.getElementById('btn-open-chat').addEventListener('click', () => {
@@ -1326,6 +1377,7 @@ ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
         createdAt: Date.now()
       });
       if (usedPts > 0) await updateDoc(doc(db, 'accounts', currentUser.phone), { marketPoints: Math.max(0, (currentUser.points || 0) - usedPts) });
+      await saveToWorkInventory(checkoutItems);
       await addPoints(total);
       showToast('NOTIFICACIÓN ENVIADA A TU LUKA');
       document.getElementById('checkout-modal').classList.remove('open');
@@ -1351,6 +1403,7 @@ ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
       acc.movements.unshift({ title: 'COMPRA MERCADO LUKA', meta: checkoutLabel, amount: total, type: 'out' });
       if (usedPts > 0) acc.marketPoints = Math.max(0, Number(acc.marketPoints || 0) - usedPts);
       await setDoc(d.ref, acc);
+      await saveToWorkInventory(checkoutItems);
       await addPoints(total);
       showToast('PAGO CON TARJETA APROBADO');
       document.getElementById('checkout-modal').classList.remove('open');
@@ -1400,6 +1453,7 @@ ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
         image: `https://placehold.co/400x400/F9ECEE/722F37?text=${encodeURIComponent(document.getElementById('s-title').value.trim().slice(0, 14))}`,
         description: document.getElementById('s-desc').value.trim()
       };
+      item.workUtility = getWorkUtility(item);
       await setDoc(doc(db, 'market_products', item.id), item);
       products.unshift(item);
       renderProducts();
@@ -1423,7 +1477,7 @@ ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
       showToast(`CONECTADO COMO ${name}`);
     });
 
-    // INICIO
+    // INICIO + GENERACIÓN AUTOMÁTICA EN SEGUNDO PLANO
     (async function init() {
       if (!currentUser) document.getElementById('auth-modal').classList.add('open');
       else syncUserPoints();
@@ -1433,6 +1487,10 @@ ESCALA MONETARIA (NO EXPLIQUES LA DIVISIÓN):
       }
       await loadGeminiKey();
       await loadProducts();
+      // Publicación automática silenciosa de un producto cada 2 minutos
+      setInterval(() => {
+        if (products.length < 35) generateProductWithAI('', true);
+      }, 120000);
     })();
   </script>
 </body>
