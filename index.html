@@ -1,221 +1,1341 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Uranium Digital | Catálogo</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MERCADO LUKA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F4F5;
+      --surface: #FFFFFF;
+      --wine: #722F37;
+      --wine-dark: #4A1C22;
+      --wine-soft: #F9ECEE;
+      --text: #1F1718;
+      --muted: #6E5E60;
+      --border: #DFD5D7;
+      --green: #1B7F4B;
+      --green-soft: #E7F6EE;
+      --amber: #A15C07;
+      --amber-soft: #FEF3E2;
+      --radius: 6px;
+      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: var(--font);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+
+    /* HEADER COMPACTO VINOTINTO */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--wine);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid var(--wine-dark);
+    }
+
+    .search-wrap {
+      flex: 1;
+      display: flex;
+      background: #FFFFFF;
+      border-radius: var(--radius);
+      border: 1px solid var(--wine-dark);
+      overflow: hidden;
+      height: 38px;
+    }
+
+    .search-wrap input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .search-ai-btn {
+      background: var(--wine-soft);
+      border: none;
+      border-left: 1px solid var(--border);
+      color: var(--wine);
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .icon-box {
+      position: relative;
+      height: 38px;
+      min-width: 38px;
+      padding: 0 8px;
+      background: #FFFFFF;
+      color: var(--wine-dark);
+      border: 1px solid var(--wine-dark);
+      border-radius: var(--radius);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .icon-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--wine-dark);
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 800;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+    }
+
+    /* TABS & FILTERS */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      height: 38px;
+      background: #FFFFFF;
+      border: 1px solid var(--wine-dark);
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--wine-dark);
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .mode-btn.active {
+      background: var(--wine);
+      color: #FFFFFF;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--wine-dark);
+      color: #FFFFFF;
+      border-color: var(--wine-dark);
+    }
+
+    /* GRID 2 COLUMNAS CUADRADO */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .p-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      animation: fadeUp 0.28s ease both;
+    }
+    .p-card:active { transform: scale(0.98); }
+    .p-card:hover { border-color: var(--wine); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .p-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #EFEBEC;
+      overflow: hidden;
+    }
+
+    .p-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .p-tag {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .tag-empresa { background: var(--green-soft); color: var(--green); border: 1px solid var(--green); }
+    .tag-personal { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+
+    .p-body {
+      padding: 8px 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .p-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    .p-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--wine-dark);
+      margin-top: auto;
+    }
+
+    .p-meta {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* BOTONES GENERALES */
+    .btn {
+      width: 100%;
+      height: 44px;
+      border-radius: var(--radius);
+      border: 1px solid var(--wine-dark);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--wine); color: #FFFFFF; }
+    .btn-secondary { background: #FFFFFF; color: var(--wine-dark); }
+    .btn-soft { background: var(--wine-soft); color: var(--wine-dark); border-color: var(--wine); }
+
+    /* MODALES / DRAWERS */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 23, 24, 0.55);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      background: #FFFFFF;
+      border-radius: 10px 10px 0 0;
+      border-top: 2px solid var(--wine-dark);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.2s ease;
+    }
+
+    .modal-sheet.center {
+      margin: auto;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--wine-dark);
+      max-width: 380px;
+      width: calc(100% - 24px);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      padding: 12px 14px;
+      background: var(--wine);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title { font-size: 14px; font-weight: 800; }
+    .modal-sub { font-size: 11px; opacity: 0.85; font-weight: 600; }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.4);
+      background: transparent;
+      color: #FFFFFF;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .input {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0 11px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+    .input:focus { border-color: var(--wine); }
+
+    textarea.input { height: 74px; padding: 10px 11px; resize: none; }
+
+    /* DETALLE PRODUCTO */
+    .detail-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: #EFEBEC;
+    }
+
+    .info-box {
+      background: var(--wine-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* CHAT */
+    .chat-body {
+      background: #F4F1F2;
+      padding: 12px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 290px;
+      max-height: 56vh;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 8px 11px;
+      border-radius: var(--radius);
+      font-size: 12.5px;
+      line-height: 1.38;
+      font-weight: 500;
+      word-wrap: break-word;
+    }
+    .msg-me {
+      align-self: flex-end;
+      background: var(--wine);
+      color: #FFFFFF;
+    }
+    .msg-bot {
+      align-self: flex-start;
+      background: #FFFFFF;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .msg-sys {
+      align-self: center;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 10px;
+      border-radius: 4px;
+    }
+    .msg-seen {
+      align-self: flex-end;
+      font-size: 10px;
+      color: #1D70B8;
+      font-weight: 700;
+      margin-top: -4px;
+    }
+
+    .chat-foot {
+      padding: 8px 10px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+    }
+
+    .pay-banner {
+      background: var(--green-soft);
+      border-bottom: 1px solid var(--green);
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--wine-dark);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      font-size: 11px;
+      font-weight: 800;
+      z-index: 300;
+      opacity: 0;
+      transition: all 0.22s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
 </head>
 <body>
-    <div id="toast-container" class="toast-container"></div>
+  <div class="toast" id="toast"></div>
 
-    <div class="bg-shape shape-1"></div>
-    <div class="bg-shape shape-2"></div>
+  <!-- HEADER COMPACTO -->
+  <header class="topbar">
+    <div class="search-wrap">
+      <input type="text" id="search-input" placeholder="Buscar o crear producto..." />
+      <button type="button" class="search-ai-btn" id="btn-ai-search" title="Generar producto con IA">✦ IA</button>
+    </div>
+    <button type="button" class="icon-box" id="btn-open-pts" title="Puntos Estelares">
+      ★ <span id="pts-count">0</span>
+    </button>
+    <button type="button" class="icon-box" id="btn-open-notif" title="Notificaciones">
+      🔔 <span class="icon-badge" id="notif-badge" style="display:none;">0</span>
+    </button>
+    <button type="button" class="icon-box" id="btn-open-cart" title="Carrito">
+      🛒 <span class="icon-badge" id="cart-badge" style="display:none;">0</span>
+    </button>
+  </header>
 
-    <header class="apple-header glass">
-        <div class="header-left">
-            <button class="nav-link" id="btn-header-auth" style="display:none;">Ingresar</button>
-        </div>
-        <div class="header-center">
-            <button class="logo-btn">U.</button> 
-        </div>
-        <div class="header-right">
-            <button class="icon-btn" id="btn-cart">
-                <i class="fa-solid fa-cart-shopping"></i>
-                <span class="cart-badge" id="cart-count">0</span>
-            </button>
-            <button class="icon-btn" id="btn-hamburger"><i class="fa-solid fa-bars"></i></button>
-        </div>
-    </header>
+  <main class="container">
+    <div class="mode-tabs">
+      <button type="button" class="mode-btn active" id="tab-buy">COMPRAR</button>
+      <button type="button" class="mode-btn" id="tab-sell">VENDER</button>
+    </div>
 
-    <section class="hero-video glass-hero">
-        <!-- Puedes cambiar este gif por uno relacionado a streaming o tu logo -->
-        <video autoplay loop muted playsinline>
-            <source src="https://file.notion.so/f/f/bdc8c897-a6e3-8160-bbf4-000399ed486a/838b3652-2e60-4d47-ba32-b50f706ec187/95e357f18d293484239546b64af2f9e4.gif?table=block&id=37c8c897-a6e3-80db-8a0b-f238f01b2458&spaceId=bdc8c897-a6e3-8160-bbf4-000399ed486a&expirationTimestamp=1782172800000&signature=Vb5U8D_8rgFZ_MRgkWfYsXz2b3Fke-xIcM8ajJKdpcA">
-        </video>
-        <div class="video-overlay glass">
-            <h1>Uranium Digital</h1>
-        </div>
+    <!-- SECCIÓN COMPRAR -->
+    <section id="view-buy">
+      <div class="filter-row">
+        <button class="chip active" data-filter="all">TODOS</button>
+        <button class="chip" data-filter="empresa">✓ EMPRESA</button>
+        <button class="chip" data-filter="personal">PERSONAL</button>
+        <button class="chip" data-filter="TECH">TECH</button>
+        <button class="chip" data-filter="MODA">MODA</button>
+        <button class="chip" data-filter="GAMING">GAMING</button>
+        <button class="chip" data-filter="HOGAR">HOGAR</button>
+      </div>
+      <div class="product-grid" id="product-grid"></div>
     </section>
 
-    <main class="catalog-main">
-        <div class="section-title"><h2 id="current-category-title">Catálogo: Todos</h2></div>
-        <div id="product-grid" class="product-grid"></div>
-        <div id="pagination-controls" class="pagination-controls"></div>
-    </main>
-
-    <div id="bottom-sheet" class="bottom-sheet glass">
-        <div class="sheet-header">
-            <h3>Menú</h3>
-            <button class="icon-btn btn-close-menu"><i class="fa-solid fa-xmark"></i></button>
+    <!-- SECCIÓN VENDER -->
+    <section id="view-sell" style="display:none;">
+      <form id="form-sell" style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:14px;font-weight:800;color:var(--wine-dark);">PUBLICAR EN MERCADO LUKA</div>
+        <div>
+          <label class="field-label">NOMBRE DEL PRODUCTO</label>
+          <input id="s-title" class="input" required placeholder="Ej: Audífonos Sony WH-1000XM4" />
         </div>
-        <ul class="sheet-menu">
-            <li><a href="#" class="btn-close-menu" id="btn-home"><i class="fa-solid fa-house"></i> Inicio</a></li>
-            <li class="has-submenu" id="catalog-dropdown">
-                <a href="#" class="dropdown-trigger">
-                    <span><i class="fa-solid fa-book-open"></i> Servicios</span>
-                    <i class="fa-solid fa-chevron-down chevron"></i>
-                </a>
-                <ul class="submenu" id="catalog-submenu"></ul>
-            </li>
-            <li id="menu-auth-item"><a href="#" class="btn-open-auth"><i class="fa-solid fa-user-plus"></i> Ingresar / Registrarse</a></li>
-            <li id="menu-profile-item" style="display: none;"><a href="#" id="btn-open-profile"><i class="fa-solid fa-user-check"></i> Tu Cuenta</a></li>
-            <li><a href="#" id="btn-admin-access" style="display: none; color: var(--accent);"><i class="fa-solid fa-screwdriver-wrench"></i> Panel Admin</a></li>
-            <li><a href="#" id="btn-config"><i class="fa-solid fa-gear"></i> Ajustes</a></li>
-        </ul>
+        <div class="row-2">
+          <div>
+            <label class="field-label">PRECIO ($)</label>
+            <input id="s-price" class="input" type="number" step="0.01" min="1" required placeholder="250" />
+          </div>
+          <div>
+            <label class="field-label">CATEGORÍA</label>
+            <select id="s-cat" class="input">
+              <option value="TECH">TECH</option>
+              <option value="MODA">MODA</option>
+              <option value="GAMING">GAMING</option>
+              <option value="HOGAR">HOGAR</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">DESCRIPCIÓN</label>
+          <textarea id="s-desc" class="input" placeholder="Estado del producto, detalles, entrega..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">PUBLICAR PRODUCTO</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- MODAL REGISTRO (NÚMERO LUKA + NOMBRE) -->
+  <div class="modal-bg" id="auth-modal">
+    <div class="modal-sheet center">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">INGRESAR A MERCADO LUKA</div>
+          <div class="modal-sub">Conecta tu cuenta real de LUKA</div>
+        </div>
+      </div>
+      <form class="modal-body" id="form-auth">
+        <div>
+          <label class="field-label">TU NOMBRE</label>
+          <input id="auth-name" class="input" required placeholder="Ej: Juan Manuel" />
+        </div>
+        <div>
+          <label class="field-label">TU NÚMERO DE CELULAR LUKA (10 DÍGITOS)</label>
+          <input id="auth-phone" class="input" type="tel" inputmode="numeric" maxlength="10" required placeholder="3001234567" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-auth-submit">CONECTAR CUENTA</button>
+      </form>
     </div>
-    <div id="menu-overlay" class="menu-overlay"></div>
+  </div>
 
-    <div id="page-product" class="side-page glass">
-        <div class="page-header">
-            <button class="icon-btn btn-back" data-target="page-product"><i class="fa-solid fa-chevron-left"></i></button>
-            <h3>Detalle del Servicio</h3>
-            <div style="width: 24px;"></div>
+  <!-- MODAL DETALLE PRODUCTO -->
+  <div class="modal-bg" id="detail-modal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="d-title">Producto</div>
+        <button class="close-btn" data-close="detail-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <img id="d-img" class="detail-img" src="" alt="" />
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:22px;font-weight:800;color:var(--wine-dark);" id="d-price">$0.00</div>
+          <span class="p-tag" id="d-badge" style="position:static;"></span>
         </div>
-        <div class="page-content">
-            <img id="view-img" src="" alt="" class="product-view-img">
-            <h2 id="view-title" class="view-title"></h2>
-            <p id="view-price" class="view-price"></p>
-            <p id="view-desc" class="view-desc"></p>
-            
-            <div class="purchase-actions">
-                <div class="qty-selector">
-                    <button id="btn-minus">-</button>
-                    <span id="view-qty">1</span>
-                    <button id="btn-plus">+</button>
-                </div>
-                <button id="btn-add-cart" class="primary-btn">Añadir al carrito</button>
-            </div>
+        <div class="info-box">
+          <div style="font-weight:800;margin-bottom:4px;" id="d-seller">Vendedor</div>
+          <div style="font-size:11px;color:var(--muted);" id="d-phone-line"></div>
+          <div style="margin-top:8px;" id="d-desc"></div>
         </div>
+        <div id="d-actions-empresa" class="row-2" style="display:none;">
+          <button class="btn btn-soft" id="btn-add-cart">AÑADIR AL CARRITO</button>
+          <button class="btn btn-primary" id="btn-buy-now">COMPRAR YA</button>
+        </div>
+        <button class="btn btn-primary" id="btn-open-chat" style="display:none;">HABLAR CON EL VENDEDOR</button>
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <div style="font-size:11px;font-weight:800;margin-bottom:6px;">RESEÑAS DEL VENDEDOR</div>
+          <div id="d-reviews" style="font-size:12px;color:var(--muted);"></div>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <div id="page-cart" class="side-page glass">
-        <div class="page-header">
-            <button class="icon-btn btn-back" data-target="page-cart"><i class="fa-solid fa-chevron-left"></i></button>
-            <h3>Tus Compras</h3>
-            <div style="width: 24px;"></div>
+  <!-- MODAL CHECKOUT EMPRESA (PUSH / TARJETA REAL) -->
+  <div class="modal-bg" id="checkout-modal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">PAGO SEGURO EMPRESA</div>
+          <div class="modal-sub" id="chk-summary">$0.00</div>
         </div>
-        <div class="page-content" style="display: flex; flex-direction: column; height: calc(100vh - 60px);">
-            <div id="cart-items" class="cart-items-container"></div>
-            <div class="cart-footer">
-                <div class="cart-total"><span>Total:</span> <span id="cart-total-price">$ 0</span></div>
-                <button id="btn-wa-cart" class="wa-btn"><i class="fa-brands fa-whatsapp"></i> Pedir por WhatsApp</button>
-                <!-- Botón de Nequi Oculto como solicitaste -->
-                <button id="btn-nequi-checkout" class="primary-btn" style="display: none; background: #FF009A; margin-top: 10px;"><i class="fa-solid fa-money-bill-transfer"></i> Pagar con Nequi</button>
+        <button class="close-btn" data-close="checkout-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>CANJEAR PUNTOS (<b id="chk-pts-avail">0</b> PTS = <b id="chk-pts-val">$0.00</b>)</span>
+          <input type="checkbox" id="chk-use-pts" />
+        </div>
+        <div class="row-2">
+          <button class="btn btn-primary" id="btn-method-push">PAGO PUSH LUKA</button>
+          <button class="btn btn-secondary" id="btn-method-card">TARJETA DÉB/CRÉD</button>
+        </div>
+
+        <!-- PUSH -->
+        <form id="form-pay-push" style="display:none;flex-direction:column;gap:10px;">
+          <div>
+            <label class="field-label">NÚMERO DE CELULAR LUKA</label>
+            <input id="push-phone" class="input" type="tel" maxlength="10" required placeholder="3001234567" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-push-send">ENVIAR NOTIFICACIÓN PUSH</button>
+        </form>
+
+        <!-- TARJETA -->
+        <form id="form-pay-card" style="display:none;flex-direction:column;gap:10px;">
+          <div>
+            <label class="field-label">NÚMERO DE TARJETA</label>
+            <input id="card-num" class="input" type="tel" maxlength="19" required placeholder="4532 8910 2233 4455" />
+          </div>
+          <div class="row-2">
+            <div>
+              <label class="field-label">VENCIMIENTO (MM/AA)</label>
+              <input id="card-exp" class="input" maxlength="5" required placeholder="12/29" />
             </div>
-        </div>
+            <div>
+              <label class="field-label">CVV</label>
+              <input id="card-cvv" class="input" type="tel" maxlength="4" required placeholder="123" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-card-send">PAGAR CON TARJETA</button>
+        </form>
+      </div>
     </div>
+  </div>
 
-    <div id="page-admin" class="side-page glass">
-        <div class="page-header">
-            <button class="icon-btn btn-back" data-target="page-admin"><i class="fa-solid fa-chevron-left"></i></button>
-            <h3>Gestor Uranium</h3>
-            <div style="width: 24px;"></div>
+  <!-- MODAL CHAT PERSONAL EN TIEMPO REAL -->
+  <div class="modal-bg" id="chat-modal">
+    <div class="modal-sheet" style="height:88vh;max-height:88vh;">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="chat-title">Vendedor</div>
+          <div class="modal-sub" id="chat-sub">Producto</div>
         </div>
-        <div class="page-content">
-            <div class="admin-form glass" style="margin-bottom: 20px;">
-                <h4 id="admin-form-title" class="admin-form-title">Publicar Servicio</h4>
-                <input type="hidden" id="admin-id">
-                <input type="text" id="admin-img" placeholder="URL del Logo/Imagen" class="form-input">
-                <input type="text" id="admin-name" placeholder="Nombre de Plataforma (Ej: Netflix)" class="form-input">
-                <input type="text" id="admin-category" placeholder="Categoría (Ej: Streaming Mensual)" class="form-input">
-                <input type="number" id="admin-price" placeholder="Precio" class="form-input">
-                <textarea id="admin-desc" placeholder="Descripción de la cuenta..." class="form-input"></textarea>
-                <button id="btn-save-product" class="primary-btn">Guardar Servicio</button>
-            </div>
-
-            <!-- Sección exclusiva para Súperadmin -->
-            <div id="superadmin-section" class="admin-form glass" style="display: none; margin-bottom: 20px; border-color: var(--accent);">
-                <h4 class="admin-form-title" style="color: var(--accent);">Roles y Permisos</h4>
-                <p style="font-size: 13px; color: var(--text-sec); margin-bottom: 10px;">Añade permisos de administrador a correos registrados.</p>
-                <input type="email" id="admin-subadmin-email" placeholder="Correo del usuario" class="form-input">
-                <button id="btn-add-subadmin" class="primary-btn" style="background: var(--accent);">Hacer Subadmin</button>
-            </div>
-
-            <h4 style="margin-top: 10px">Servicios Activos</h4>
-            <div id="admin-product-list" class="admin-list"></div>
-        </div>
+        <button class="close-btn" data-close="chat-modal">×</button>
+      </div>
+      <div class="pay-banner">
+        <span id="chat-deal-info">Transfiere en LUKA al número del vendedor</span>
+        <button class="chip" id="btn-open-review">★ RESEÑA</button>
+      </div>
+      <div class="chat-body" id="chat-body"></div>
+      <form class="chat-foot" id="form-chat">
+        <input id="chat-input" class="input" placeholder="Escribe un mensaje..." autocomplete="off" />
+        <button type="submit" class="btn btn-primary" style="width:74px;height:42px;">ENVIAR</button>
+      </form>
     </div>
+  </div>
 
-    <!-- Modales de Autenticación y Nequi -->
-    <div id="auth-modal" class="modal glass">
-        <div class="modal-content glass auth-modal-content">
-            <div class="sheet-header">
-                <h3 id="auth-title">Iniciar Sesión</h3>
-                <button class="icon-btn btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            
-            <div id="form-login">
-                <input type="email" id="login-email" placeholder="Correo" class="form-input">
-                <input type="password" id="login-pass" placeholder="Contraseña" class="form-input">
-                <button id="btn-login" class="primary-btn">Ingresar</button>
-                <p class="auth-toggle-text">¿Nuevo? <a href="#" id="link-to-register">Regístrate</a></p>
-            </div>
-
-            <div id="form-register" style="display: none;">
-                <input type="text" id="reg-user" placeholder="Nombre" class="form-input">
-                <input type="email" id="reg-email" placeholder="Correo" class="form-input">
-                <input type="password" id="reg-pass" placeholder="Contraseña" class="form-input">
-                <button id="btn-register" class="primary-btn">Crear Cuenta</button>
-                <p class="auth-toggle-text">¿Ya tienes cuenta? <a href="#" id="link-to-login">Entrar</a></p>
-            </div>
-        </div>
+  <!-- MODAL RESEÑA -->
+  <div class="modal-bg" id="review-modal">
+    <div class="modal-sheet center">
+      <div class="modal-head">
+        <div class="modal-title">CALIFICAR VENDEDOR</div>
+        <button class="close-btn" data-close="review-modal">×</button>
+      </div>
+      <form class="modal-body" id="form-review">
+        <select id="rev-stars" class="input">
+          <option value="5">★★★★★ (5 estrellas)</option>
+          <option value="4">★★★★ (4 estrellas)</option>
+          <option value="3">★★★ (3 estrellas)</option>
+          <option value="2">★★ (2 estrellas)</option>
+          <option value="1">★ (1 estrella)</option>
+        </select>
+        <textarea id="rev-text" class="input" required placeholder="¿Cómo te fue con este vendedor?"></textarea>
+        <button type="submit" class="btn btn-primary">GUARDAR RESEÑA</button>
+      </form>
     </div>
+  </div>
 
-    <!-- Modal de Nequi Oculto -->
-    <div id="nequi-modal" class="modal glass">
-        <div class="modal-content glass" style="border: 1px solid #FF009A;">
-            <div class="sheet-header">
-                <h3>Pago con Nequi</h3>
-                <button class="icon-btn btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div style="text-align: center; padding-top: 10px;">
-                <p>Transfiere a este número:</p>
-                <h2 style="color: #FF009A; font-size: 28px; margin: 10px 0; letter-spacing: 2px;">304 334 4577</h2>
-                <p>Total a pagar: <strong id="nequi-total-ui" style="color: var(--text-main);"></strong></p>
-                
-                <div style="margin: 25px 0;">
-                    <label for="nequi-receipt" class="primary-btn" style="background: #FF009A; display: block; cursor: pointer;">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Cargar Comprobante
-                    </label>
-                    <input type="file" id="nequi-receipt" accept="image/*" style="display: none;">
-                    <p id="receipt-name" style="font-size: 13px; margin-top: 8px; color: var(--accent);"></p>
-                </div>
-                
-                <button id="btn-confirm-nequi" class="primary-btn" disabled>Confirmar Pago</button>
-            </div>
-        </div>
+  <!-- MODAL CARRITO -->
+  <div class="modal-bg" id="cart-modal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">CARRITO</div>
+        <button class="close-btn" data-close="cart-modal">×</button>
+      </div>
+      <div class="modal-body" id="cart-body"></div>
     </div>
+  </div>
 
-    <div id="profile-modal" class="modal glass">
-        <div class="modal-content glass">
-            <div class="sheet-header">
-                <h3>Tu Cuenta</h3>
-                <button class="icon-btn btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="profile-info">
-                <input type="text" id="profile-name" class="form-input" disabled>
-                <input type="email" id="profile-email" class="form-input" disabled>
-                <p id="profile-role" style="text-align: center; margin-bottom: 15px; font-weight: bold; color: var(--accent);"></p>
-                <button id="btn-logout" class="primary-btn" style="background: var(--danger);">Cerrar Sesión</button>
-            </div>
-        </div>
+  <!-- MODAL NOTIFICACIONES -->
+  <div class="modal-bg" id="notif-modal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">NOTIFICACIONES</div>
+        <button class="close-btn" data-close="notif-modal">×</button>
+      </div>
+      <div class="modal-body" id="notif-body"></div>
     </div>
+  </div>
 
-    <div id="config-modal" class="modal glass">
-        <div class="modal-content glass">
-            <div class="sheet-header">
-                <h3>Ajustes</h3>
-                <button class="icon-btn btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="setting-item">
-                <span>Modo Oscuro</span>
-                <label class="switch"><input type="checkbox" id="theme-toggle"><span class="slider"></span></label>
-            </div>
-        </div>
+  <!-- MODAL PUNTOS -->
+  <div class="modal-bg" id="pts-modal">
+    <div class="modal-sheet center">
+      <div class="modal-head">
+        <div class="modal-title">★ PUNTOS ESTELARES</div>
+        <button class="close-btn" data-close="pts-modal">×</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="font-size:32px;font-weight:800;color:var(--wine);" id="pts-big">0 PTS</div>
+        <div style="font-size:13px;font-weight:700;color:var(--muted);">Equivalen a <b id="pts-money">$0.00</b> en Mercado LUKA</div>
+        <div class="info-box">Regla: <b>15 puntos estelares = $1.00</b>. Cada compra en tienda verificada suma puntos automáticamente.</div>
+      </div>
     </div>
-    
-    <script type="module" src="script.js"></script>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, getDocs, onSnapshot, query, where
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB6Jj3SLC5I0seRbGvXXAHau0nWRnsj98U",
+      authDomain: "uraniumsh.firebaseapp.com",
+      projectId: "uraniumsh",
+      storageBucket: "uraniumsh.firebasestorage.app",
+      messagingSenderId: "401612582595",
+      appId: "1:401612582595:web:fa9611083116e7038dfc76"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const PTS_PER_DOLLAR = 15;
+    let GEMINI_KEY = null;
+    let currentUser = JSON.parse(localStorage.getItem('mercado_user') || 'null');
+    let products = [];
+    let cart = JSON.parse(localStorage.getItem('mercado_cart') || '[]');
+    let notifications = JSON.parse(localStorage.getItem('mercado_notifs') || '[]');
+    let activeFilter = 'all';
+    let selectedProduct = null;
+    let checkoutAmount = 0;
+    let checkoutLabel = '';
+    let activeChat = null;
+    let botListenerUnsub = null;
+    let lastKnownBotBalance = 0;
+
+    const SEED_PRODUCTS = [
+      { id: 'p1', title: 'AirPods Pro 2da Gen Sellados', price: 150, minPrice: 135, category: 'TECH', type: 'empresa', seller: 'TechStore LUKA', phone: '3104829104', rating: 4.9, image: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=400&q=80', description: 'Originales con garantía de 12 meses y entrega inmediata.' },
+      { id: 'p2', title: 'Tenis Nike Air Force 1 Blancos', price: 85, minPrice: 70, category: 'MODA', type: 'empresa', seller: 'Moda Urbana SAS', phone: '3147738291', rating: 4.8, image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80', description: 'Nuevos en caja, todas las tallas disponibles.' },
+      { id: 'p3', title: 'Parlante JBL Charge 5', price: 500, minPrice: 430, category: 'TECH', type: 'personal', seller: 'Brayan Gómez', phone: '3205541182', rating: 4.5, image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80', description: 'Sonido potente, poco uso, entrego con cargador.' },
+      { id: 'p4', title: 'Control PS5 DualSense', price: 65, minPrice: 55, category: 'GAMING', type: 'empresa', seller: 'GamerZone CO', phone: '3119827364', rating: 4.9, image: 'https://images.unsplash.com/photo-1606318801954-d46d46d3360a?w=400&q=80', description: 'Original Sony sellado en caja.' },
+      { id: 'p5', title: 'iPhone 13 128GB Libre', price: 1100, minPrice: 950, category: 'TECH', type: 'personal', seller: 'Camila Torres', phone: '3158832219', rating: 4.6, image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=80', description: 'Batería al 91%, sin golpes, nunca reparado.' },
+      { id: 'p6', title: 'Cafetera Eléctrica Programable', price: 95, minPrice: 80, category: 'HOGAR', type: 'empresa', seller: 'HogarPlus', phone: '3182294401', rating: 4.7, image: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=400&q=80', description: 'Filtro permanente y jarra de vidrio de 12 tazas.' }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._t);
+      t._t = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function addNotif(text) {
+      notifications.unshift({ text, at: new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) });
+      localStorage.setItem('mercado_notifs', JSON.stringify(notifications.slice(0, 30)));
+      const b = document.getElementById('notif-badge');
+      b.style.display = 'flex';
+      b.textContent = notifications.length;
+    }
+
+    function fmt(n) { return '$' + Number(n || 0).toFixed(2); }
+
+    async function ensureBotAccount(phone, name, type = 'personal') {
+      const ref = doc(db, 'accounts', phone);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        await setDoc(ref, {
+          name,
+          phone,
+          isBot: true,
+          botType: type,
+          balance: +(Math.random() * 800 + 200).toFixed(2),
+          cash: 0,
+          movements: [],
+          createdAt: Date.now()
+        });
+      }
+    }
+
+    async function loadGeminiKey() {
+      try {
+        const snap = await getDoc(doc(db, 'config', 'ai'));
+        if (snap.exists() && snap.data().geminiKey) {
+          GEMINI_KEY = snap.data().geminiKey;
+        }
+      } catch (e) { console.warn('Sin llave Gemini en config/ai'); }
+    }
+
+    async function syncUserPoints() {
+      if (!currentUser) return;
+      try {
+        const snap = await getDoc(doc(db, 'accounts', currentUser.phone));
+        if (snap.exists()) {
+          const pts = Number(snap.data().marketPoints || 0);
+          currentUser.points = pts;
+          localStorage.setItem('mercado_user', JSON.stringify(currentUser));
+          document.getElementById('pts-count').textContent = pts;
+          document.getElementById('pts-big').textContent = `${pts} PTS`;
+          document.getElementById('pts-money').textContent = fmt(pts / PTS_PER_DOLLAR);
+        }
+      } catch {}
+    }
+
+    async function addPoints(amount) {
+      if (!currentUser) return;
+      const earned = Math.max(1, Math.round(amount * 5));
+      const newPts = (currentUser.points || 0) + earned;
+      currentUser.points = newPts;
+      localStorage.setItem('mercado_user', JSON.stringify(currentUser));
+      try {
+        await updateDoc(doc(db, 'accounts', currentUser.phone), { marketPoints: newPts });
+      } catch {}
+      document.getElementById('pts-count').textContent = newPts;
+      addNotif(`Ganaste +${earned} puntos estelares por tu compra.`);
+    }
+
+    async function loadProducts() {
+      try {
+        const snap = await getDocs(collection(db, 'market_products'));
+        if (snap.empty) {
+          products = [...SEED_PRODUCTS];
+          for (const p of SEED_PRODUCTS) {
+            await setDoc(doc(db, 'market_products', p.id), p);
+            await ensureBotAccount(p.phone, p.seller, p.type);
+          }
+        } else {
+          products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+      } catch (e) {
+        console.error(e);
+        products = [...SEED_PRODUCTS];
+      }
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const grid = document.getElementById('product-grid');
+      const list = products.filter(p => {
+        const matchF = activeFilter === 'all' || p.type === activeFilter || p.category === activeFilter;
+        const matchQ = !q || p.title.toLowerCase().includes(q) || (p.seller || '').toLowerCase().includes(q);
+        return matchF && matchQ;
+      });
+      grid.innerHTML = list.map((p, i) => `
+        <article class="p-card" style="animation-delay:${i * 0.03}s" data-id="${p.id}">
+          <div class="p-img-wrap">
+            <img src="${p.image}" onerror="this.src='https://placehold.co/400x400/F9ECEE/722F37?text=LUKA'" alt="${p.title}" />
+            <span class="p-tag ${p.type === 'empresa' ? 'tag-empresa' : 'tag-personal'}">${p.type === 'empresa' ? '✓ EMPRESA' : 'PERSONAL'}</span>
+          </div>
+          <div class="p-body">
+            <div class="p-title">${p.title}</div>
+            <div class="p-price">${fmt(p.price)}</div>
+            <div class="p-meta">★ ${Number(p.rating || 4.7).toFixed(1)} · ${p.seller}</div>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('.p-card').forEach(el => {
+        el.addEventListener('click', () => openDetail(el.dataset.id));
+      });
+    }
+
+    // GENERAR PRODUCTO REAL CON IA + CREAR SU CUENTA LUKA
+    async function generateProductWithAI(searchTerm) {
+      const term = searchTerm || 'gadget tecnológico o tenis';
+      const btn = document.getElementById('btn-ai-search');
+      btn.textContent = '...';
+      try {
+        let item = null;
+        if (GEMINI_KEY) {
+          const prompt = `Genera 1 producto realista estilo MercadoLibre Colombia para: "${term}". Responde SOLO JSON válido sin markdown: {"title":"...","price":120,"minPrice":100,"category":"TECH|MODA|GAMING|HOGAR","type":"empresa|personal","seller":"Nombre","description":"2 frases"} (precios en pesos sin los últimos 3 ceros: tenis 85, iPhone 1100, moto 3500).`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          const raw = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+          item = JSON.parse(raw);
+        } else {
+          item = {
+            title: term.charAt(0).toUpperCase() + term.slice(1),
+            price: Math.floor(Math.random() * 450 + 45),
+            category: 'TECH',
+            type: Math.random() > 0.5 ? 'empresa' : 'personal',
+            seller: Math.random() > 0.5 ? 'Andrés Morales' : 'MegaStore CO',
+            description: 'Producto disponible para entrega o envío inmediato.'
+          };
+          item.minPrice = Math.round(item.price * 0.82);
+        }
+        item.id = 'ai_' + Date.now();
+        item.phone = '3' + String(Math.floor(100000000 + Math.random() * 899999999));
+        item.rating = 4.6;
+        item.image = `https://placehold.co/400x400/F9ECEE/722F37?text=${encodeURIComponent(item.title.slice(0, 14))}`;
+
+        await ensureBotAccount(item.phone, item.seller, item.type);
+        await setDoc(doc(db, 'market_products', item.id), item);
+        products.unshift(item);
+        renderProducts();
+        showToast(`PRODUCTO CREADO: ${item.title}`);
+        addNotif(`Nuevo producto publicado: ${item.title} (${fmt(item.price)})`);
+      } catch (e) {
+        console.error(e);
+        showToast('ERROR CREANDO PRODUCTO');
+      } finally {
+        btn.textContent = '✦ IA';
+      }
+    }
+
+    function openDetail(id) {
+      selectedProduct = products.find(p => p.id === id);
+      if (!selectedProduct) return;
+      document.getElementById('d-title').textContent = selectedProduct.title;
+      document.getElementById('d-img').src = selectedProduct.image;
+      document.getElementById('d-price').textContent = fmt(selectedProduct.price);
+      const badge = document.getElementById('d-badge');
+      badge.textContent = selectedProduct.type === 'empresa' ? '✓ EMPRESA VERIFICADA' : 'VENDEDOR PERSONAL';
+      badge.className = 'p-tag ' + (selectedProduct.type === 'empresa' ? 'tag-empresa' : 'tag-personal');
+      document.getElementById('d-seller').textContent = selectedProduct.seller;
+      document.getElementById('d-phone-line').textContent = `Cuenta LUKA: ${selectedProduct.phone}`;
+      document.getElementById('d-desc').textContent = selectedProduct.description || '';
+
+      const isEmp = selectedProduct.type === 'empresa';
+      document.getElementById('d-actions-empresa').style.display = isEmp ? 'grid' : 'none';
+      document.getElementById('btn-open-chat').style.display = isEmp ? 'none' : 'inline-flex';
+
+      const revs = selectedProduct.reviews || [];
+      document.getElementById('d-reviews').innerHTML = revs.length
+        ? revs.map(r => `<div style="margin-bottom:6px;"><b>${'★'.repeat(r.stars)}</b> ${r.text}</div>`).join('')
+        : 'Aún no hay reseñas.';
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    function openCheckout(amount, label) {
+      checkoutAmount = amount;
+      checkoutLabel = label;
+      const pts = currentUser?.points || 0;
+      document.getElementById('chk-summary').textContent = `${label} · Total: ${fmt(amount)}`;
+      document.getElementById('chk-pts-avail').textContent = pts;
+      document.getElementById('chk-pts-val').textContent = fmt(pts / PTS_PER_DOLLAR);
+      document.getElementById('chk-use-pts').checked = false;
+      document.getElementById('push-phone').value = currentUser?.phone || '';
+      document.getElementById('checkout-modal').classList.add('open');
+    }
+
+    function finalCheckoutTotal() {
+      const usePts = document.getElementById('chk-use-pts').checked;
+      if (!usePts) return { total: checkoutAmount, usedPts: 0 };
+      const pts = currentUser?.points || 0;
+      const discount = Math.min(checkoutAmount, pts / PTS_PER_DOLLAR);
+      return { total: +(checkoutAmount - discount).toFixed(2), usedPts: Math.round(discount * PTS_PER_DOLLAR) };
+    }
+
+    // CHAT PERSONAL + ESCUCHA REAL DE PAGO EN FIRESTORE
+    async function openPersonalChat(p) {
+      if (botListenerUnsub) { botListenerUnsub(); botListenerUnsub = null; }
+      await ensureBotAccount(p.phone, p.seller, 'personal');
+      const botSnap = await getDoc(doc(db, 'accounts', p.phone));
+      lastKnownBotBalance = botSnap.exists() ? Number(botSnap.data().balance || 0) : 0;
+
+      activeChat = {
+        product: p,
+        role: null, // Se decide en el primer mensaje del usuario
+        agreedPrice: p.price,
+        history: [],
+        blocked: false,
+        paidAmount: 0
+      };
+
+      document.getElementById('chat-title').textContent = p.seller;
+      document.getElementById('chat-sub').textContent = `${p.title} · ${fmt(p.price)}`;
+      document.getElementById('chat-deal-info').textContent = `LUKA: ${p.phone} · Acordado: ${fmt(p.price)}`;
+      document.getElementById('chat-input').disabled = false;
+      document.getElementById('chat-body').innerHTML = `<div class="msg-sys">Escribe tu primer mensaje para hablar con ${p.seller}</div>`;
+      document.getElementById('chat-modal').classList.add('open');
+
+      // ESCUCHAR SI EL USUARIO LE TRANSFIERE AL BOT DESDE LUKA
+      botListenerUnsub = onSnapshot(doc(db, 'accounts', p.phone), async (snap) => {
+        if (!snap.exists() || !activeChat || activeChat.product.phone !== p.phone) return;
+        const newBal = Number(snap.data().balance || 0);
+        if (newBal > lastKnownBotBalance) {
+          const received = +(newBal - lastKnownBotBalance).toFixed(2);
+          lastKnownBotBalance = newBal;
+          activeChat.paidAmount = +(activeChat.paidAmount + received).toFixed(2);
+          appendChatMsg(`✓ Pago LUKA detectado: ${fmt(received)} recibidos por ${p.seller}`, 'msg-sys');
+          addNotif(`Transferiste ${fmt(received)} a ${p.seller} (${p.phone})`);
+          await replyFromAI(`[SISTEMA: El comprador ACABA DE TRANSFERIR ${fmt(received)} reales a tu cuenta LUKA. El precio acordado era ${fmt(activeChat.agreedPrice)}. Si pagó DE MÁS (ej: acordaron 500 y mandó 1000), reacciona agradeciendo muchísimo o sorprendido. Si eres estafador, NO lo admitas: disimula con excusas.]`);
+        }
+      });
+    }
+
+    function appendChatMsg(text, cls) {
+      const b = document.getElementById('chat-body');
+      const div = document.createElement('div');
+      div.className = 'msg ' + cls;
+      div.textContent = text;
+      b.appendChild(div);
+      b.scrollTop = b.scrollHeight;
+    }
+
+    async function replyFromAI(userMsg) {
+      const p = activeChat.product;
+      if (!activeChat.role) {
+        const roles = ['bueno', 'formal', 'estafador', 'tacaño', 'accesible'];
+        activeChat.role = roles[Math.floor(Math.random() * roles.length)];
+      }
+      activeChat.history.push({ role: 'user', text: userMsg });
+
+      let replyText = '';
+      if (GEMINI_KEY) {
+        const sys = `Eres ${p.seller}, una persona real en Colombia vendiendo "${p.title}".
+Tu rol fijo es: ${activeChat.role} (${activeChat.role === 'bueno' ? 'muy amable, nunca estafas' : activeChat.role === 'estafador' ? 'si te pagan disimulas con excusas, nunca admitas que eres estafador, jamás bloquees por un hola' : activeChat.role === 'tacaño' ? 'duro para rebajar' : 'natural'}).
+ESCALA MONETARIA OBLIGATORIA (NO EXPLIQUES LA DIVISIÓN):
+- 1 = 1.000 reales, 100 = 100.000 reales, 500 = 500.000 reales, 1000 = 1.000.000 reales, 50000 = 50.000.000 reales.
+- Si te ofrecen cantidades absurdas como 50000 (50 millones) por algo barato, duda, ponte escéptico o nervioso como una persona real — nadie real dice que no a tanta plata si es en serio.
+- Precio publicado: ${fmt(p.price)}. Mínimo aceptable: ${fmt(p.minPrice)}. Acordado actual: ${fmt(activeChat.agreedPrice)}.
+- Si acuerdas un nuevo precio con el usuario, incluye [ACORDADO:numero] al final.
+- Si decides dejar en visto agrega [VISTO]. Si decides bloquear (solo tras estafar o insultos graves) agrega [BLOQUEAR].
+- Tu número LUKA es ${p.phone}. Responde corto (1-3 frases) como en WhatsApp Colombia.`;
+
+        const contents = activeChat.history.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents })
+        });
+        const data = await res.json();
+        replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Dame un segundo mano.';
+      } else {
+        const lower = userMsg.toLowerCase();
+        const numMatch = lower.match(/\d+/);
+        if (userMsg.includes('[SISTEMA:')) {
+          replyText = activeChat.paidAmount > activeChat.agreedPrice
+            ? `¡Uyyy mano! ¿Seguro? Me mandaste ${fmt(activeChat.paidAmount)} y habíamos quedado en ${fmt(activeChat.agreedPrice)}, ¡muchas gracias de verdad! Ya te alisto eso.`
+            : (activeChat.role === 'estafador' ? 'Listo mano, ya me llegó, en un ratico mi primo te lo lleva que estamos en trancón.' : '¡Confirmado mano! Ya recibí la plata, ya mismo te lo entrego.');
+        } else if (numMatch && Number(numMatch[0]) >= p.price * 5) {
+          replyText = `¿Cómo así mano? ¿${numMatch[0]} pesos? Eso es muchísima plata, ¿me estás mamando gallo o es en serio? Si de verdad me la mandas al ${p.phone} te lo llevo ya mismo.`;
+        } else if (lower.includes('hola') || lower.includes('disponible')) {
+          replyText = `Hola mano, sí señor todavía está disponible en ${fmt(p.price)}. Recibo por LUKA al ${p.phone}.`;
+        } else {
+          replyText = `Dale mano, cuéntame qué dudas tienes. El mínimo que te dejo mirar es ${fmt(p.minPrice)}.`;
+        }
+      }
+
+      const dealMatch = replyText.match(/\[ACORDADO:(\d+(\.\d+)?)\]/);
+      if (dealMatch) {
+        activeChat.agreedPrice = Number(dealMatch[1]);
+        document.getElementById('chat-deal-info').textContent = `LUKA: ${p.phone} · Acordado: ${fmt(activeChat.agreedPrice)}`;
+        replyText = replyText.replace(dealMatch[0], '').trim();
+      }
+      if (replyText.includes('[VISTO]')) {
+        const v = document.createElement('div');
+        v.className = 'msg-seen';
+        v.textContent = '✓✓ Visto';
+        document.getElementById('chat-body').appendChild(v);
+        return;
+      }
+      if (replyText.includes('[BLOQUEAR]')) {
+        activeChat.blocked = true;
+        document.getElementById('chat-input').disabled = true;
+        appendChatMsg('Este usuario te ha bloqueado.', 'msg-sys');
+        return;
+      }
+      replyText = replyText.replace(/\[ACORDADO:[^\]]+\]|\[VISTO\]|\[BLOQUEAR\]/g, '').trim();
+      activeChat.history.push({ role: 'model', text: replyText });
+      appendChatMsg(replyText, 'msg-bot');
+    }
+
+    // EVENTOS UI
+    document.querySelectorAll('[data-close]').forEach(b => {
+      b.addEventListener('click', () => {
+        document.getElementById(b.dataset.close).classList.remove('open');
+        if (b.dataset.close === 'chat-modal' && botListenerUnsub) {
+          botListenerUnsub(); botListenerUnsub = null;
+        }
+      });
+    });
+
+    document.getElementById('tab-buy').addEventListener('click', () => {
+      document.getElementById('tab-buy').classList.add('active');
+      document.getElementById('tab-sell').classList.remove('active');
+      document.getElementById('view-buy').style.display = 'block';
+      document.getElementById('view-sell').style.display = 'none';
+    });
+
+    document.getElementById('tab-sell').addEventListener('click', () => {
+      document.getElementById('tab-sell').classList.add('active');
+      document.getElementById('tab-buy').classList.remove('active');
+      document.getElementById('view-sell').style.display = 'block';
+      document.getElementById('view-buy').style.display = 'none';
+    });
+
+    document.querySelectorAll('.filter-row .chip').forEach(c => {
+      c.addEventListener('click', () => {
+        document.querySelectorAll('.filter-row .chip').forEach(x => x.classList.remove('active'));
+        c.classList.add('active');
+        activeFilter = c.dataset.filter;
+        renderProducts();
+      });
+    });
+
+    document.getElementById('search-input').addEventListener('input', renderProducts);
+    document.getElementById('btn-ai-search').addEventListener('click', () => {
+      generateProductWithAI(document.getElementById('search-input').value.trim());
+    });
+
+    document.getElementById('btn-open-pts').addEventListener('click', () => { syncUserPoints(); document.getElementById('pts-modal').classList.add('open'); });
+    document.getElementById('btn-open-notif').addEventListener('click', () => {
+      document.getElementById('notif-badge').style.display = 'none';
+      document.getElementById('notif-body').innerHTML = notifications.length
+        ? notifications.map(n => `<div class="info-box"><b>${n.at}</b> · ${n.text}</div>`).join('')
+        : 'Sin notificaciones.';
+      document.getElementById('notif-modal').classList.add('open');
+    });
+    document.getElementById('btn-open-cart').addEventListener('click', () => {
+      const body = document.getElementById('cart-body');
+      if (!cart.length) {
+        body.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;">Tu carrito está vacío.</div>';
+      } else {
+        const total = cart.reduce((s, i) => s + i.price, 0);
+        body.innerHTML = cart.map((i, idx) => `<div class="info-box" style="display:flex;justify-content:space-between;"><span>${i.title}</span><b>${fmt(i.price)}</b></div>`).join('')
+          + `<button class="btn btn-primary" id="btn-cart-pay">PAGAR TODO (${fmt(total)})</button>`;
+        document.getElementById('btn-cart-pay').onclick = () => {
+          document.getElementById('cart-modal').classList.remove('open');
+          openCheckout(total, `Carrito (${cart.length} items)`);
+        };
+      }
+      document.getElementById('cart-modal').classList.add('open');
+    });
+
+    document.getElementById('btn-add-cart').addEventListener('click', () => {
+      if (!selectedProduct) return;
+      cart.push(selectedProduct);
+      localStorage.setItem('mercado_cart', JSON.stringify(cart));
+      document.getElementById('cart-badge').style.display = 'flex';
+      document.getElementById('cart-badge').textContent = cart.length;
+      showToast('AÑADIDO AL CARRITO');
+    });
+
+    document.getElementById('btn-buy-now').addEventListener('click', () => {
+      if (!selectedProduct) return;
+      document.getElementById('detail-modal').classList.remove('open');
+      openCheckout(selectedProduct.price, selectedProduct.title);
+    });
+
+    document.getElementById('btn-open-chat').addEventListener('click', () => {
+      if (!selectedProduct) return;
+      document.getElementById('detail-modal').classList.remove('open');
+      openPersonalChat(selectedProduct);
+    });
+
+    document.getElementById('btn-method-push').addEventListener('click', () => {
+      document.getElementById('form-pay-push').style.display = 'flex';
+      document.getElementById('form-pay-card').style.display = 'none';
+    });
+    document.getElementById('btn-method-card').addEventListener('click', () => {
+      document.getElementById('form-pay-card').style.display = 'flex';
+      document.getElementById('form-pay-push').style.display = 'none';
+    });
+
+    // PAGO PUSH REAL (payment_requests)
+    document.getElementById('form-pay-push').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('push-phone').value.replace(/\D/g, '');
+      const { total, usedPts } = finalCheckoutTotal();
+      const snap = await getDoc(doc(db, 'accounts', phone));
+      if (!snap.exists()) { showToast('ESE NÚMERO NO TIENE LUKA'); return; }
+      await addDoc(collection(db, 'payment_requests'), {
+        phone,
+        merchant: 'MERCADO LUKA',
+        description: checkoutLabel,
+        amount: total,
+        status: 'pending',
+        createdAt: Date.now()
+      });
+      if (usedPts > 0) await updateDoc(doc(db, 'accounts', currentUser.phone), { marketPoints: Math.max(0, (currentUser.points || 0) - usedPts) });
+      await addPoints(total);
+      showToast('NOTIFICACIÓN ENVIADA A TU LUKA');
+      document.getElementById('checkout-modal').classList.remove('open');
+    });
+
+    // PAGO TARJETA REAL (accounts)
+    document.getElementById('form-pay-card').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const num = document.getElementById('card-num').value.replace(/\D/g, '');
+      const exp = document.getElementById('card-exp').value.trim();
+      const cvv = document.getElementById('card-cvv').value.trim();
+      const { total, usedPts } = finalCheckoutTotal();
+      const q = query(collection(db, 'accounts'), where('cardNumber', '==', num));
+      const snap = await getDocs(q);
+      if (snap.empty) { showToast('TARJETA NO EXISTE'); return; }
+      const d = snap.docs[0];
+      const acc = d.data();
+      if (!acc.cardActive) { showToast('TARJETA INACTIVA'); return; }
+      if (acc.cardExp !== exp || acc.cardCvv !== cvv) { showToast('FECHA O CVV INCORRECTO'); return; }
+      if (Number(acc.balance || 0) < total) { showToast('SALDO INSUFICIENTE'); return; }
+      acc.balance = +(Number(acc.balance) - total).toFixed(2);
+      acc.movements = Array.isArray(acc.movements) ? acc.movements : [];
+      acc.movements.unshift({ title: 'COMPRA MERCADO LUKA', meta: checkoutLabel, amount: total, type: 'out' });
+      if (usedPts > 0) acc.marketPoints = Math.max(0, Number(acc.marketPoints || 0) - usedPts);
+      await setDoc(d.ref, acc);
+      await addPoints(total);
+      showToast('PAGO CON TARJETA APROBADO');
+      document.getElementById('checkout-modal').classList.remove('open');
+    });
+
+    document.getElementById('form-chat').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeChat || activeChat.blocked) return;
+      const inp = document.getElementById('chat-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      appendChatMsg(txt, 'msg-me');
+      await replyFromAI(txt);
+    });
+
+    document.getElementById('btn-open-review').addEventListener('click', () => document.getElementById('review-modal').classList.add('open'));
+    document.getElementById('form-review').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeChat) return;
+      const p = activeChat.product;
+      const stars = Number(document.getElementById('rev-stars').value);
+      const text = document.getElementById('rev-text').value.trim();
+      p.reviews = Array.isArray(p.reviews) ? p.reviews : [];
+      p.reviews.unshift({ stars, text, by: currentUser?.name || 'Anónimo' });
+      p.rating = +(p.reviews.reduce((s, r) => s + r.stars, 0) / p.reviews.length).toFixed(1);
+      await updateDoc(doc(db, 'market_products', p.id), { reviews: p.reviews, rating: p.rating });
+      document.getElementById('review-modal').classList.remove('open');
+      renderProducts();
+      showToast('RESEÑA PUBLICADA');
+    });
+
+    // PUBLICAR PRODUCTO
+    document.getElementById('form-sell').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) { document.getElementById('auth-modal').classList.add('open'); return; }
+      const item = {
+        id: 'usr_' + Date.now(),
+        title: document.getElementById('s-title').value.trim(),
+        price: Number(document.getElementById('s-price').value),
+        minPrice: Number(document.getElementById('s-price').value) * 0.85,
+        category: document.getElementById('s-cat').value,
+        type: 'personal',
+        seller: currentUser.name,
+        phone: currentUser.phone,
+        rating: 5.0,
+        image: `https://placehold.co/400x400/F9ECEE/722F37?text=${encodeURIComponent(document.getElementById('s-title').value.trim().slice(0, 14))}`,
+        description: document.getElementById('s-desc').value.trim()
+      };
+      await setDoc(doc(db, 'market_products', item.id), item);
+      products.unshift(item);
+      renderProducts();
+      e.target.reset();
+      showToast('PRODUCTO PUBLICADO');
+      document.getElementById('tab-buy').click();
+    });
+
+    // REGISTRO
+    document.getElementById('form-auth').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('auth-name').value.trim();
+      const phone = document.getElementById('auth-phone').value.replace(/\D/g, '');
+      if (phone.length !== 10) { showToast('CELULAR DE 10 DÍGITOS'); return; }
+      const snap = await getDoc(doc(db, 'accounts', phone));
+      if (!snap.exists()) { showToast('ESE NÚMERO NO EXISTE EN LUKA'); return; }
+      currentUser = { name, phone, points: Number(snap.data().marketPoints || 0) };
+      localStorage.setItem('mercado_user', JSON.stringify(currentUser));
+      document.getElementById('auth-modal').classList.remove('open');
+      syncUserPoints();
+      showToast(`CONECTADO COMO ${name}`);
+    });
+
+    // INICIO
+    (async function init() {
+      if (!currentUser) document.getElementById('auth-modal').classList.add('open');
+      else syncUserPoints();
+      if (cart.length) {
+        document.getElementById('cart-badge').style.display = 'flex';
+        document.getElementById('cart-badge').textContent = cart.length;
+      }
+      await loadGeminiKey();
+      await loadProducts();
+    })();
+  </script>
 </body>
 </html>
