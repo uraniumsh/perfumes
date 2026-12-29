@@ -851,6 +851,14 @@
     let botListenerUnsub = null;
     let lastKnownBotBalance = 0;
 
+    // NORMALIZA PRECIOS PARA EVITAR LOS 3 CEROS DE MÁS (ej: 85000 -> 85)
+    function normalizePrice(val) {
+      let n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return 50;
+      if (n >= 10000) n = n / 1000;
+      return Math.max(1, +n.toFixed(2));
+    }
+
     // UTILIDAD PARA TRABAJO.HTML SEGÚN CATEGORÍA
     function getWorkUtility(product) {
       if (product.workUtility) return product.workUtility;
@@ -970,6 +978,7 @@
       addNotif(`Ganaste +${earned} puntos estelares por tu compra.`);
     }
 
+    // CARGA DE PRODUCTOS + AUTO-CORRECCIÓN DE PRECIOS VIEJOS CON 3 CEROS
     async function loadProducts() {
       try {
         const snap = await getDocs(collection(db, 'market_products'));
@@ -980,7 +989,19 @@
             await ensureBotAccount(p.phone, p.seller, p.type);
           }
         } else {
-          products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          products = snap.docs.map(d => {
+            const data = { id: d.id, ...d.data() };
+            if (Number(data.price) >= 10000) {
+              data.price = normalizePrice(data.price);
+              data.minPrice = normalizePrice(data.minPrice || data.price * 0.85);
+              if (data.minPrice >= data.price) data.minPrice = +(data.price * 0.85).toFixed(2);
+              updateDoc(doc(db, 'market_products', d.id), {
+                price: data.price,
+                minPrice: data.minPrice
+              }).catch(() => {});
+            }
+            return data;
+          });
         }
       } catch (e) {
         console.error(e);
@@ -1016,7 +1037,7 @@
       });
     }
 
-    // GENERAR PRODUCTO REAL CON IA + CREAR SU CUENTA LUKA (también se llama automático)
+    // GENERAR PRODUCTO REAL CON IA + CREAR SU CUENTA LUKA + BLINDAJE DE PRECIO
     async function generateProductWithAI(searchTerm, silent = false) {
       const term = searchTerm || ['laptop', 'gorra urbana', 'silla gamer', 'termo térmico', 'reloj digital', 'lámpara de escritorio'][Math.floor(Math.random() * 6)];
       const btn = document.getElementById('btn-ai-search');
@@ -1035,6 +1056,9 @@
           if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
           const raw = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
           item = JSON.parse(raw);
+          item.price = normalizePrice(item.price);
+          item.minPrice = normalizePrice(item.minPrice || item.price * 0.85);
+          if (item.minPrice >= item.price) item.minPrice = +(item.price * 0.85).toFixed(2);
         } else {
           item = {
             title: term.charAt(0).toUpperCase() + term.slice(1),
@@ -1147,7 +1171,6 @@
           appendChatMsg(`✓ Pago LUKA detectado: ${fmt(received)} recibidos por ${p.seller}`, 'msg-sys');
           addNotif(`Transferiste ${fmt(received)} a ${p.seller} (${p.phone})`);
 
-          // Si pagó al menos lo acordado, lo guardamos en su inventario para trabajo.html
           if (!activeChat.savedToInv && activeChat.paidAmount >= activeChat.agreedPrice) {
             activeChat.savedToInv = true;
             await saveToWorkInventory([{ ...p, price: activeChat.agreedPrice }]);
@@ -1248,7 +1271,6 @@ REGLA DE PRECIO:
         document.getElementById('chat-deal-info').textContent = `LUKA: ${p.phone} · Acordado: ${fmt(activeChat.agreedPrice)}`;
         replyText = replyText.replace(dealMatch[0], '').trim();
       }
-      // Si es evento de pago/donación y el vendedor no es estafador, nunca deja en visto
       if (replyText.includes('[VISTO]') && !(isPaymentEvent && activeChat.role !== 'estafador')) {
         const v = document.createElement('div');
         v.className = 'msg-seen';
@@ -1487,7 +1509,6 @@ REGLA DE PRECIO:
       }
       await loadGeminiKey();
       await loadProducts();
-      // Publicación automática silenciosa de un producto cada 2 minutos
       setInterval(() => {
         if (products.length < 35) generateProductWithAI('', true);
       }, 120000);
