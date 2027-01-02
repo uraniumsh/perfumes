@@ -1,0 +1,3987 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EMC Studio v2 — 14 Librerías en EMC Puro</title>
+<style>
+  :root {
+    --bg: #1e1e1e;
+    --bg-panel: #252526;
+    --bg-elev: #2d2d30;
+    --bg-hover: #37373d;
+    --border: #3c3c3c;
+    --accent: #007acc;
+    --accent-hover: #1c8fd6;
+    --text: #d4d4d4;
+    --text-dim: #858585;
+    --ok: #4ec9b0;
+    --err: #f48771;
+    --warn: #cca700;
+    --info: #569cd6;
+    --syn-comment: #6A9955;
+    --syn-str: #CE9178;
+    --syn-native: #F48771;
+    --syn-dec: #DCDCAA;
+    --syn-kw-ctrl: #C586C0;
+    --syn-kw-struct: #569CD6;
+    --syn-num: #B5CEA8;
+    --syn-fn: #DCDCAA;
+    --syn-type: #4EC9B0;
+    --syn-var: #9CDCFE;
+    --syn-op: #D4D4D4;
+    --syn-punc: #FFD700;
+    --code-font: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --editor-size: 13.5px;
+    --editor-lh: 21px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; width: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 14px;
+    overflow: hidden;
+  }
+  #app { display: flex; flex-direction: column; height: 100%; width: 100%; }
+
+  /* Header */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 6px 10px;
+    background: #333333; border-bottom: 1px solid var(--border);
+    flex-shrink: 0; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; min-width: 0; }
+  .brand .logo {
+    width: 24px; height: 24px; border-radius: 5px;
+    background: var(--accent); color: #fff; flex-shrink: 0;
+    display: grid; place-items: center; font-family: var(--code-font); font-size: 11px; font-weight: 700;
+  }
+  .file-badge {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    padding: 2px 8px; border-radius: 4px; font-family: var(--code-font); font-size: 11px; color: var(--ok);
+    max-width: 165px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  button {
+    font-family: var(--sans); font-size: 12px; font-weight: 500;
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 5px 9px; cursor: pointer;
+    background: var(--bg-elev); color: var(--text);
+    display: inline-flex; align-items: center; gap: 4px;
+    touch-action: manipulation;
+  }
+  button:hover { background: var(--bg-hover); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: var(--accent-hover); }
+  button.ok-btn { background: #1e4d43; border-color: #2f7d6d; color: #a7f3d0; }
+  button.ok-btn:hover { background: #266155; }
+  button.danger { background: #5a1d1d; border-color: #7a2a2a; color: #ffb4a8; }
+  button.danger:hover { background: #742626; }
+  button.sm { padding: 3px 7px; font-size: 11px; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Tabs */
+  nav.tabs {
+    display: flex; background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto; flex-shrink: 0;
+  }
+  nav.tabs button {
+    border: none; border-radius: 0; background: transparent;
+    padding: 8px 12px; color: var(--text-dim); font-size: 12px;
+    border-bottom: 2px solid transparent; white-space: nowrap;
+  }
+  nav.tabs button.active {
+    color: #fff; background: var(--bg);
+    border-bottom-color: var(--accent);
+  }
+
+  /* Workspace */
+  main { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+  .pane { display: none; flex: 1; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; }
+  .pane.active { display: flex; }
+
+  @media (min-width: 900px) {
+    nav.tabs .tab-editor { display: none; }
+    .pane.editor-pane { display: flex !important; flex: 1.3; border-right: 1px solid var(--border); }
+    .side-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .side-wrap .pane { display: none; }
+    .side-wrap .pane.active { display: flex; }
+  }
+  @media (max-width: 899px) {
+    .side-wrap { display: contents; }
+  }
+
+  /* Mobile symbol bar */
+  .symbol-bar {
+    display: flex; gap: 4px; padding: 5px 8px;
+    background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    overflow-x: auto; flex-shrink: 0; scrollbar-width: thin;
+  }
+  .symbol-bar button {
+    font-family: var(--code-font); font-size: 12px; font-weight: 600;
+    padding: 4px 9px; min-width: 30px; justify-content: center;
+    background: #2b2b2e; border-color: #444; color: #d4d4d4;
+    flex-shrink: 0;
+  }
+  .symbol-bar button.native-sym { color: var(--syn-native); border-color: #6b3c35; }
+
+  /* === SINGLE-SCROLL SYNTAX HIGHLIGHTING EDITOR === */
+  .editor-scroll {
+    flex: 1; display: flex; overflow: auto;
+    position: relative; background: var(--bg);
+    min-height: 0; -webkit-overflow-scrolling: touch;
+  }
+  .gutter {
+    position: sticky; left: 0; z-index: 3;
+    min-width: 46px; padding: 12px 8px 28px 6px;
+    background: #1b1b1c; border-right: 1px solid #2b2b2b;
+    color: #6e7681; font-family: var(--code-font);
+    font-size: var(--editor-size); line-height: var(--editor-lh);
+    text-align: right; user-select: none; flex-shrink: 0;
+  }
+  .gutter .ln { height: var(--editor-lh); line-height: var(--editor-lh); }
+  .gutter .ln.active { color: #e6edf3; font-weight: 600; }
+  .code-stage {
+    position: relative; display: grid;
+    flex: 1; min-width: max-content; align-self: stretch;
+  }
+  .active-line-bg {
+    position: absolute; left: 0; right: 0;
+    height: var(--editor-lh);
+    background: rgba(255, 255, 255, 0.045);
+    pointer-events: none; z-index: 0;
+  }
+  .highlight-layer, .code-input {
+    grid-area: 1 / 1; margin: 0;
+    padding: 12px 16px 28px 12px; border: 0;
+    font-family: var(--code-font); font-size: var(--editor-size);
+    line-height: var(--editor-lh); tab-size: 2; -moz-tab-size: 2;
+    white-space: pre; overflow-wrap: normal; word-break: normal;
+    letter-spacing: 0; font-variant-ligatures: none;
+    box-sizing: border-box; min-height: 100%; min-width: 100%;
+  }
+  .highlight-layer {
+    position: relative; z-index: 1; pointer-events: none;
+    color: var(--text); background: transparent;
+  }
+  .highlight-layer code {
+    font-family: inherit; font-size: inherit; line-height: inherit;
+    white-space: inherit; display: block;
+  }
+  .code-input {
+    position: relative; z-index: 2;
+    background: transparent; color: transparent;
+    -webkit-text-fill-color: transparent;
+    caret-color: #aeafad; outline: none; resize: none; overflow: hidden;
+  }
+  .code-input::selection {
+    background: rgba(38, 79, 120, 0.72);
+    color: transparent; -webkit-text-fill-color: transparent;
+  }
+
+  /* VS Code Dark+ Token Colors */
+  .tok-comment   { color: var(--syn-comment); font-style: italic; }
+  .tok-str       { color: var(--syn-str); }
+  .tok-native    { color: var(--syn-native); font-weight: 600; }
+  .tok-dec       { color: var(--syn-dec); }
+  .tok-kw-ctrl   { color: var(--syn-kw-ctrl); }
+  .tok-kw-struct { color: var(--syn-kw-struct); }
+  .tok-num       { color: var(--syn-num); }
+  .tok-fn        { color: var(--syn-fn); }
+  .tok-type      { color: var(--syn-type); }
+  .tok-var       { color: var(--syn-var); }
+  .tok-op        { color: var(--syn-op); }
+  .tok-punc      { color: var(--syn-punc); }
+
+  /* Editor status bar */
+  .editor-status {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; padding: 3px 10px;
+    background: var(--accent); color: #fff;
+    font-size: 11px; font-family: var(--code-font); flex-shrink: 0;
+  }
+  .status-right { display: flex; gap: 10px; align-items: center; }
+
+  /* Console */
+  .console-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    font-size: 12px; color: var(--text-dim); flex-shrink: 0; gap: 6px;
+  }
+  .console-out {
+    flex: 1; overflow-y: auto; padding: 10px;
+    font-family: var(--code-font); font-size: 12.5px; line-height: 1.5;
+    background: #1a1a1a; white-space: pre-wrap; word-break: break-word;
+  }
+  .line { padding: 1px 0; }
+  .line.stdout { color: var(--text); }
+  .line.info { color: var(--info); }
+  .line.ok { color: var(--ok); }
+  .line.warn { color: var(--warn); }
+  .line.error { color: var(--err); background: rgba(244, 135, 113, 0.08); padding: 2px 5px; border-radius: 3px; }
+  .line.input-echo { color: #9cdcfe; }
+  .line.sys { color: var(--text-dim); font-style: italic; }
+
+  .input-bar {
+    display: none; gap: 6px; padding: 8px;
+    background: var(--bg-panel); border-top: 1px solid var(--accent);
+    align-items: center; flex-shrink: 0;
+  }
+  .input-bar.show { display: flex; }
+  .input-bar label { font-family: var(--code-font); font-size: 12px; color: var(--ok); max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .input-bar input {
+    flex: 1; padding: 6px 8px; border-radius: 4px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font-family: var(--code-font); font-size: 13px; outline: none;
+  }
+  .input-bar input:focus { border-color: var(--accent); }
+
+  /* Variables */
+  .panel-scroll { flex: 1; overflow-y: auto; padding: 10px; }
+  .var-row {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 6px 8px; border-bottom: 1px solid #2c2c2c;
+    font-family: var(--code-font); font-size: 12px;
+  }
+  .var-name { color: #9cdcfe; font-weight: 600; min-width: 85px; }
+  .var-type {
+    font-size: 10px; padding: 1px 5px; border-radius: 3px;
+    background: var(--bg-elev); color: #C586C0; text-transform: uppercase; flex-shrink: 0;
+  }
+  .var-val { color: #CE9178; word-break: break-word; flex: 1; }
+
+  /* Files */
+  .files-toolbar {
+    display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 10px;
+    background: var(--bg-panel); border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    padding: 8px 10px; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--text-dim); font-weight: 600;
+    background: #202022; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 6px;
+  }
+  .file-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border-bottom: 1px solid #2b2b2b; cursor: pointer;
+    font-family: var(--code-font); font-size: 12px;
+  }
+  .file-item:hover { background: var(--bg-hover); }
+  .file-item.active { background: #094771; color: #fff; }
+  .file-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .badge {
+    font-family: var(--sans); font-size: 10px; font-weight: 600;
+    padding: 2px 6px; border-radius: 10px; white-space: nowrap;
+  }
+  .badge.pure { background: rgba(78, 201, 176, 0.16); color: #4ec9b0; border: 1px solid rgba(78, 201, 176, 0.4); }
+  .badge.bridge { background: rgba(204, 167, 0, 0.16); color: #e5c07b; border: 1px solid rgba(204, 167, 0, 0.4); }
+  .file-item .meta { font-size: 10px; color: var(--text-dim); }
+  .file-item.active .meta { color: #cfe8ff; }
+
+  /* Guide & Audit */
+  .guide-card {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px; margin-bottom: 10px;
+  }
+  .guide-card h3 { font-size: 13px; color: var(--info); margin-bottom: 4px; }
+  .guide-card p { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; line-height: 1.4; }
+  .guide-card pre {
+    background: #171717; border: 1px solid #2f2f2f; border-radius: 4px;
+    padding: 8px; font-family: var(--code-font); font-size: 11.5px; color: var(--text);
+    overflow-x: auto; margin-bottom: 6px; line-height: 1.45;
+  }
+  .guide-actions { display: flex; gap: 6px; }
+  .audit-table {
+    width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px;
+  }
+  .audit-table th, .audit-table td {
+    border: 1px solid var(--border); padding: 5px 6px; text-align: left; vertical-align: top;
+  }
+  .audit-table th { background: #202022; color: var(--info); }
+  .audit-table code { font-family: var(--code-font); color: var(--syn-native); font-size: 10.5px; }
+  .audit-table .pure-txt { color: var(--ok); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="logo">emc</div>
+      <span>EMC Studio v2</span>
+      <span class="file-badge" id="currentFileBadge">demo_v2.emc</span>
+    </div>
+    <div class="actions">
+      <button class="primary" id="btnRun" title="Ejecutar (Ctrl+Enter)">▶ Ejecutar</button>
+      <button class="ok-btn" id="btnTestAll" title="Ejecutar test_stdlib.emc">✓ Probar 14 stdlib</button>
+      <button class="danger" id="btnStop" disabled>■ Detener</button>
+      <button class="sm" id="btnFontDown" title="Reducir fuente">A-</button>
+      <button class="sm" id="btnFontUp" title="Aumentar fuente">A+</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabBar">
+    <button class="tab-editor active" data-tab="editor">Editor</button>
+    <button class="tab-console" data-tab="console">Consola</button>
+    <button class="tab-vars" data-tab="vars">Variables</button>
+    <button class="tab-files" data-tab="files">Archivos</button>
+    <button class="tab-guide" data-tab="guide">Guía v2</button>
+  </nav>
+
+  <main>
+    <section class="pane editor-pane active" id="pane-editor">
+      <div class="symbol-bar" id="symbolBar" aria-label="Símbolos rápidos"></div>
+      <div class="editor-scroll" id="editorScroll">
+        <div class="gutter" id="gutter"></div>
+        <div class="code-stage" id="codeStage">
+          <div class="active-line-bg" id="activeLineBg"></div>
+          <pre class="highlight-layer" id="highlightLayer" aria-hidden="true"><code id="highlightCode"></code></pre>
+          <textarea class="code-input" id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off"></textarea>
+        </div>
+      </div>
+      <div class="editor-status">
+        <span id="statusState">Listo · demo_v2.emc</span>
+        <div class="status-right">
+          <span id="statusCursor">Ln 1, Col 1</span>
+          <span>EMC v2 · std/ puro ✓</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="side-wrap">
+      <section class="pane" id="pane-console">
+        <div class="console-toolbar">
+          <span>Salida de consola</span>
+          <div>
+            <button class="sm" id="btnClearConsole">Limpiar</button>
+          </div>
+        </div>
+        <div class="console-out" id="consoleOut"></div>
+        <form class="input-bar" id="inputBar">
+          <label id="inputPrompt" for="inputField">input:</label>
+          <input type="text" id="inputField" autocomplete="off" placeholder="Escribe tu respuesta...">
+          <button type="submit" class="primary sm">Enviar</button>
+        </form>
+      </section>
+
+      <section class="pane" id="pane-vars">
+        <div class="panel-scroll" id="varsList">
+          <div class="line sys">Ejecuta un programa para inspeccionar las variables globales.</div>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-files">
+        <div class="files-toolbar">
+          <button class="sm primary" id="btnNewFile">+ Nuevo</button>
+          <button class="sm" id="btnSaveFile">Guardar</button>
+          <button class="sm" id="btnRenameFile">Renombrar</button>
+          <button class="sm" id="btnDuplicateFile">Duplicar</button>
+          <button class="sm" id="btnDownloadFile">Descargar</button>
+          <button class="sm danger" id="btnDeleteFile">Borrar</button>
+        </div>
+        <div class="panel-scroll" style="padding:0;">
+          <div class="section-title">
+            <span>Archivos de usuario</span>
+          </div>
+          <div id="userFilesList"></div>
+          <div class="section-title" id="stdlibToggle">
+            <span>std/ — 14 Librerías en emc puro</span>
+            <span style="display:flex;gap:6px;align-items:center;">
+              <button class="sm" id="btnResetStd" title="Restaurar archivos originales de std/">Resetear std/</button>
+              <span id="stdlibArrow">▼</span>
+            </span>
+          </div>
+          <div id="stdlibFilesList"></div>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-guide">
+        <div class="panel-scroll" id="guideList"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+/* ==========================================================================
+   1. 14 LIBRERÍAS ESTÁNDAR EN CÓDIGO EMC PURO (std/<nombre>.emc)
+   ========================================================================== */
+
+const STD_SOURCES = {
+"std/math.emc": `// std/math.emc — Matemática en emc puro + primitivas __ de float/trascendentes
+pi = 3.141592653589793
+e = 2.718281828459045
+tau = 6.283185307179586
+inf = 1 / 0
+nan = 0 / 0
+
+fn abs(x) { return __abs(x) }
+fn floor(x) { return __floor(x) }
+fn ceil(x) { return __ceil(x) }
+fn round(x, d=0) { return __round(x, d) }
+fn trunc(x) { return __trunc(x) }
+fn sqrt(x) { return __sqrt(x) }
+fn cbrt(x) { return __cbrt(x) }
+fn pow(x, y) { return __pow(x, y) }
+fn exp(x) { return __exp(x) }
+fn log(x, base=null) {
+  if base == null { return __log(x) }
+  return __log(x) / __log(base)
+}
+fn log10(x) { return __log10(x) }
+fn sin(x) { return __sin(x) }
+fn cos(x) { return __cos(x) }
+fn tan(x) { return __tan(x) }
+fn asin(x) { return __asin(x) }
+fn acos(x) { return __acos(x) }
+fn atan(x) { return __atan(x) }
+fn atan2(y, x) { return __atan2(y, x) }
+
+// --- Funciones 100% en emc puro ---
+fn sign(x) {
+  if x > 0 { return 1 }
+  if x < 0 { return -1 }
+  return 0
+}
+
+fn clamp(x, lo, hi) {
+  if x < lo { return lo }
+  if x > hi { return hi }
+  return x
+}
+
+fn lerp(a, b, t) { return a + (b - a) * t }
+fn deg(rad_val) { return rad_val * (180 / pi) }
+fn rad(deg_val) { return deg_val * (pi / 180) }
+
+fn factorial(n) {
+  if n < 0 { throw "factorial() no admite negativos" }
+  res = 1
+  i = 2
+  while i <= n {
+    res *= i
+    i += 1
+  }
+  return res
+}
+
+fn gcd(a, b) {
+  x = __abs(__trunc(a))
+  y = __abs(__trunc(b))
+  while y != 0 {
+    tmp = x % y
+    x = y
+    y = tmp
+  }
+  return x
+}
+
+fn lcm(a, b) {
+  if a == 0 or b == 0 { return 0 }
+  return __abs(__trunc(a * b)) ~/ gcd(a, b)
+}
+
+fn is_prime(n) {
+  k = __trunc(n)
+  if k < 2 { return false }
+  if k == 2 { return true }
+  if k % 2 == 0 { return false }
+  i = 3
+  lim = __floor(__sqrt(k))
+  while i <= lim {
+    if k % i == 0 { return false }
+    i += 2
+  }
+  return true
+}
+
+fn fib(n) {
+  if n <= 0 { return 0 }
+  if n == 1 { return 1 }
+  a = 0
+  b = 1
+  i = 2
+  while i <= n {
+    c = a + b
+    a = b
+    b = c
+    i += 1
+  }
+  return b
+}
+
+fn hypot(x, y) { return __sqrt(x * x + y * y) }
+
+fn is_close(a, b, tol=0.000000001) {
+  return __abs(a - b) <= tol
+}
+
+fn prod(lst) {
+  res = 1
+  for x in lst { res *= x }
+  return res
+}
+
+fn sum_list(lst) {
+  total = 0
+  for x in lst { total += x }
+  return total
+}
+
+fn avg(lst) {
+  if len(lst) == 0 { return 0 }
+  return sum_list(lst) / len(lst)
+}
+
+fn median(lst) {
+  n = len(lst)
+  if n == 0 { return null }
+  s = sorted(lst)
+  mid = n ~/ 2
+  if n % 2 == 1 { return s[mid] }
+  return (s[mid - 1] + s[mid]) / 2
+}
+
+fn comb(n, k) {
+  if k < 0 or k > n { return 0 }
+  return factorial(n) ~/ (factorial(k) * factorial(n - k))
+}
+
+fn perm(n, k=null) {
+  if k == null { return factorial(n) }
+  if k < 0 or k > n { return 0 }
+  return factorial(n) ~/ factorial(n - k)
+}
+`,
+
+"std/text.emc": `// std/text.emc — Manipulación de texto en emc puro + 4 primitivas __
+fn upper(s) { return __str_upper(str(s)) }
+fn lower(s) { return __str_lower(str(s)) }
+fn ord_ch(c) { return __ord(str(c)) }
+fn chr_ch(code) { return __chr(code) }
+
+fn _is_ws(ch) {
+  return ch == " " or ch == "\\t" or ch == "\\n" or ch == "\\r"
+}
+
+fn trim_left(s) {
+  t = str(s)
+  i = 0
+  n = len(t)
+  while i < n and _is_ws(t[i]) { i += 1 }
+  return t[i:n]
+}
+
+fn trim_right(s) {
+  t = str(s)
+  j = len(t)
+  while j > 0 and _is_ws(t[j - 1]) { j -= 1 }
+  return t[0:j]
+}
+
+fn trim(s) { return trim_right(trim_left(s)) }
+
+fn repeat_str(s, n) {
+  out = ""
+  k = n
+  while k > 0 {
+    out += str(s)
+    k -= 1
+  }
+  return out
+}
+
+fn pad_left(s, width, ch=" ") {
+  t = str(s)
+  if len(t) >= width { return t }
+  return repeat_str(ch, width - len(t)) + t
+}
+
+fn pad_right(s, width, ch=" ") {
+  t = str(s)
+  if len(t) >= width { return t }
+  return t + repeat_str(ch, width - len(t))
+}
+
+fn center(s, width, ch=" ") {
+  t = str(s)
+  if len(t) >= width { return t }
+  diff = width - len(t)
+  left = diff ~/ 2
+  right = diff - left
+  return repeat_str(ch, left) + t + repeat_str(ch, right)
+}
+
+fn reverse_str(s) {
+  t = str(s)
+  out = ""
+  i = len(t) - 1
+  while i >= 0 {
+    out += t[i]
+    i -= 1
+  }
+  return out
+}
+
+fn starts_with(s, prefix) {
+  t = str(s)
+  p = str(prefix)
+  if len(p) > len(t) { return false }
+  return t[0:len(p)] == p
+}
+
+fn ends_with(s, suffix) {
+  t = str(s)
+  sf = str(suffix)
+  if len(sf) > len(t) { return false }
+  return t[len(t) - len(sf):len(t)] == sf
+}
+
+fn contains(s, sub) {
+  t = str(s)
+  sb = str(sub)
+  if sb == "" { return true }
+  i = 0
+  lim = len(t) - len(sb)
+  while i <= lim {
+    if t[i:i + len(sb)] == sb { return true }
+    i += 1
+  }
+  return false
+}
+
+fn count(s, sub) {
+  t = str(s)
+  sb = str(sub)
+  if sb == "" { return len(t) + 1 }
+  c = 0
+  i = 0
+  step = len(sb)
+  lim = len(t) - step
+  while i <= lim {
+    if t[i:i + step] == sb {
+      c += 1
+      i += step
+    } else {
+      i += 1
+    }
+  }
+  return c
+}
+
+fn replace(s, old_sub, new_sub) {
+  t = str(s)
+  o = str(old_sub)
+  nw = str(new_sub)
+  if o == "" { return t }
+  out = ""
+  i = 0
+  n = len(t)
+  ol = len(o)
+  while i < n {
+    if i + ol <= n and t[i:i + ol] == o {
+      out += nw
+      i += ol
+    } else {
+      out += t[i]
+      i += 1
+    }
+  }
+  return out
+}
+
+fn split(s, sep=" ") {
+  t = str(s)
+  sp = str(sep)
+  res = []
+  if sp == "" {
+    for ch in t { res.push(ch) }
+    return res
+  }
+  cur = ""
+  i = 0
+  n = len(t)
+  sl = len(sp)
+  while i < n {
+    if i + sl <= n and t[i:i + sl] == sp {
+      res.push(cur)
+      cur = ""
+      i += sl
+    } else {
+      cur += t[i]
+      i += 1
+    }
+  }
+  res.push(cur)
+  return res
+}
+
+fn join(lst, sep="") {
+  out = ""
+  first = true
+  for item in lst {
+    if not first { out += str(sep) }
+    out += str(item)
+    first = false
+  }
+  return out
+}
+
+fn is_digit(s) {
+  t = str(s)
+  if t == "" { return false }
+  for ch in t {
+    code = __ord(ch)
+    if code < 48 or code > 57 { return false }
+  }
+  return true
+}
+
+fn is_alpha(s) {
+  t = str(s)
+  if t == "" { return false }
+  for ch in t {
+    c = __ord(__str_lower(ch))
+    ok_az = c >= 97 and c <= 122
+    ok_es = ch in "áéíóúüñ"
+    if not ok_az and not ok_es { return false }
+  }
+  return true
+}
+
+fn is_alnum(s) {
+  t = str(s)
+  if t == "" { return false }
+  for ch in t {
+    if not is_digit(ch) and not is_alpha(ch) { return false }
+  }
+  return true
+}
+
+fn capitalize(s) {
+  t = str(s)
+  if t == "" { return "" }
+  return __str_upper(t[0]) + __str_lower(t[1:len(t)])
+}
+
+fn words(s) {
+  t = trim(s)
+  if t == "" { return [] }
+  res = []
+  cur = ""
+  for ch in t {
+    if _is_ws(ch) {
+      if cur != "" {
+        res.push(cur)
+        cur = ""
+      }
+    } else {
+      cur += ch
+    }
+  }
+  if cur != "" { res.push(cur) }
+  return res
+}
+
+fn lines(s) {
+  return split(replace(str(s), "\\r\\n", "\\n"), "\\n")
+}
+
+fn title(s) {
+  ws = words(s)
+  return join([capitalize(w) for w in ws], " ")
+}
+
+fn _norm_parts(s) {
+  t = replace(replace(str(s), "-", " "), "_", " ")
+  return [__str_lower(w) for w in words(t)]
+}
+
+fn snake_case(s) { return join(_norm_parts(s), "_") }
+fn kebab_case(s) { return join(_norm_parts(s), "-") }
+
+fn camel_case(s) {
+  ps = _norm_parts(s)
+  if len(ps) == 0 { return "" }
+  out = ps[0]
+  i = 1
+  while i < len(ps) {
+    out += capitalize(ps[i])
+    i += 1
+  }
+  return out
+}
+
+fn slugify(s) {
+  t = __str_lower(trim(s))
+  t = replace(t, "á", "a")
+  t = replace(t, "é", "e")
+  t = replace(t, "í", "i")
+  t = replace(t, "ó", "o")
+  t = replace(t, "ú", "u")
+  t = replace(t, "ü", "u")
+  t = replace(t, "ñ", "n")
+  clean = ""
+  for ch in t {
+    if is_alnum(ch) or ch == " " or ch == "-" {
+      clean += ch
+    }
+  }
+  return kebab_case(clean)
+}
+
+fn truncate(s, max_len, suffix="...") {
+  t = str(s)
+  if len(t) <= max_len { return t }
+  cut = max_len - len(suffix)
+  if cut < 0 { cut = 0 }
+  return t[0:cut] + suffix
+}
+
+fn is_palindrome(s) {
+  clean = ""
+  for ch in __str_lower(str(s)) {
+    if is_alnum(ch) { clean += ch }
+  }
+  return clean == reverse_str(clean)
+}
+
+fn format_tpl(tpl, data) {
+  out = str(tpl)
+  for k in keys(data) {
+    out = replace(out, "{" + str(k) + "}", str(data[k]))
+  }
+  return out
+}
+`,
+
+"std/time.emc": `// std/time.emc — Cronómetro y medición en emc puro + 3 primitivas __
+fn now_ms() { return __epoch_ms() }
+fn now_sec() { return __epoch_ms() / 1000 }
+fn sleep_sec(sec) { return __sleep(sec * 1000) }
+
+fn format_ms(ms) {
+  total = ms
+  if total < 1000 { return str(round(total, 2)) + " ms" }
+  sec = total / 1000
+  if sec < 60 { return str(round(sec, 2)) + " s" }
+  m = sec ~/ 60
+  rem = round(sec - m * 60, 1)
+  return "{}m {}s".format(m, rem)
+}
+
+class Stopwatch {
+  fn new() {
+    self._start = null
+    self._elapsed = 0
+    self.running = false
+  }
+  fn start() {
+    if not self.running {
+      self._start = __perf_ms()
+      self.running = true
+    }
+    return self
+  }
+  fn stop() {
+    if self.running {
+      self._elapsed += __perf_ms() - self._start
+      self._start = null
+      self.running = false
+    }
+    return self._elapsed
+  }
+  fn elapsed_ms() {
+    if self.running { return self._elapsed + (__perf_ms() - self._start) }
+    return self._elapsed
+  }
+  fn elapsed_sec() { return self.elapsed_ms() / 1000 }
+  fn reset() {
+    self._start = null
+    self._elapsed = 0
+    self.running = false
+    return self
+  }
+}
+
+fn measure(func) {
+  return fn(*args, **kwargs) {
+    t0 = __perf_ms()
+    res = func(*args, **kwargs)
+    dt = __perf_ms() - t0
+    write("[measure] {} tardó {}".format(str(func), format_ms(dt)))
+    return res
+  }
+}
+
+fn benchmark(func, times=100) {
+  sw = Stopwatch()
+  sw.start()
+  i = 0
+  while i < times {
+    func()
+    i += 1
+  }
+  total = sw.stop()
+  return {
+    "times": times,
+    "total_ms": round(total, 3),
+    "avg_ms": round(total / times, 4)
+  }
+}
+`,
+
+"std/list.emc": `// std/list.emc — 100% emc PURO (0 llamadas __)
+fn map(lst, f) {
+  out = []
+  for x in lst { out.push(f(x)) }
+  return out
+}
+
+fn filter(lst, pred) {
+  out = []
+  for x in lst {
+    if pred(x) { out.push(x) }
+  }
+  return out
+}
+
+fn reduce(lst, f, init) {
+  acc = init
+  for x in lst { acc = f(acc, x) }
+  return acc
+}
+
+fn find(lst, pred) {
+  for x in lst {
+    if pred(x) { return x }
+  }
+  return null
+}
+
+fn find_index(lst, pred) {
+  i = 0
+  while i < len(lst) {
+    if pred(lst[i]) { return i }
+    i += 1
+  }
+  return -1
+}
+
+fn some(lst, pred) {
+  for x in lst {
+    if pred(x) { return true }
+  }
+  return false
+}
+
+fn every(lst, pred) {
+  for x in lst {
+    if not pred(x) { return false }
+  }
+  return true
+}
+
+fn count_if(lst, pred) {
+  c = 0
+  for x in lst {
+    if pred(x) { c += 1 }
+  }
+  return c
+}
+
+fn unique(lst) {
+  out = []
+  seen = set()
+  for x in lst {
+    if x not in seen {
+      seen.add(x)
+      out.push(x)
+    }
+  }
+  return out
+}
+
+fn flatten(lst) {
+  out = []
+  for item in lst {
+    if type(item) == "list" {
+      for sub in flatten(item) { out.push(sub) }
+    } else {
+      out.push(item)
+    }
+  }
+  return out
+}
+
+fn chunk(lst, size) {
+  if size <= 0 { throw "chunk size debe ser > 0" }
+  out = []
+  i = 0
+  n = len(lst)
+  while i < n {
+    out.push(lst[i:i + size])
+    i += size
+  }
+  return out
+}
+
+fn take(lst, n) {
+  if n <= 0 { return [] }
+  return lst[0:n]
+}
+
+fn drop(lst, n) {
+  if n <= 0 { return lst[0:len(lst)] }
+  return lst[n:len(lst)]
+}
+
+fn unzip(pairs) {
+  a = []
+  b = []
+  for p in pairs {
+    a.push(p[0])
+    b.push(p[1])
+  }
+  return [a, b]
+}
+
+fn sum(lst) {
+  total = 0
+  for x in lst { total += x }
+  return total
+}
+
+fn avg(lst) {
+  if len(lst) == 0 { return 0 }
+  return sum(lst) / len(lst)
+}
+
+fn median(lst) {
+  n = len(lst)
+  if n == 0 { return null }
+  s = sorted(lst)
+  mid = n ~/ 2
+  if n % 2 == 1 { return s[mid] }
+  return (s[mid - 1] + s[mid]) / 2
+}
+
+fn variance(lst) {
+  n = len(lst)
+  if n == 0 { return 0 }
+  m = avg(lst)
+  acc = 0
+  for x in lst {
+    d = x - m
+    acc += d * d
+  }
+  return acc / n
+}
+
+fn std_dev(lst) {
+  return variance(lst) ** 0.5
+}
+
+fn min_val(lst) {
+  if len(lst) == 0 { return null }
+  m = lst[0]
+  for x in lst {
+    if x < m { m = x }
+  }
+  return m
+}
+
+fn max_val(lst) {
+  if len(lst) == 0 { return null }
+  m = lst[0]
+  for x in lst {
+    if x > m { m = x }
+  }
+  return m
+}
+
+fn range_step(start, stop, step=1) {
+  return range(start, stop, step)
+}
+
+fn group_by(lst, key_fn) {
+  groups = {}
+  for x in lst {
+    k = str(key_fn(x))
+    if k not in groups { groups[k] = [] }
+    groups[k].push(x)
+  }
+  return groups
+}
+
+fn sort_by(lst, key_fn, reverse=false) {
+  return sorted(lst, reverse=reverse, key=key_fn)
+}
+
+fn binary_search(sorted_lst, target) {
+  lo = 0
+  hi = len(sorted_lst) - 1
+  while lo <= hi {
+    mid = (lo + hi) ~/ 2
+    v = sorted_lst[mid]
+    if v == target { return mid }
+    if v < target { lo = mid + 1 }
+    else { hi = mid - 1 }
+  }
+  return -1
+}
+
+fn rotate(lst, k) {
+  n = len(lst)
+  if n == 0 { return [] }
+  r = ((k % n) + n) % n
+  if r == 0 { return lst[0:n] }
+  return lst[r:n] + lst[0:r]
+}
+
+fn partition(lst, pred) {
+  yes = []
+  no = []
+  for x in lst {
+    if pred(x) { yes.push(x) }
+    else { no.push(x) }
+  }
+  return [yes, no]
+}
+
+fn frequency(lst) {
+  counts = {}
+  for x in lst {
+    k = str(x)
+    if k not in counts { counts[k] = 0 }
+    counts[k] += 1
+  }
+  return counts
+}
+`,
+
+"std/json.emc": `// std/json.emc — JSON en emc puro + 2 primitivas __ (__json_parse / __json_stringify)
+fn parse(text) { return __json_parse(str(text)) }
+fn stringify(data, indent=0) { return __json_stringify(data, indent) }
+fn pretty(data, indent=2) { return __json_stringify(data, indent) }
+
+fn read_json(path) {
+  with open(path, "r") as f {
+    return __json_parse(f.read())
+  }
+}
+
+fn write_json(path, data, indent=2) {
+  with open(path, "w") as f {
+    f.write(__json_stringify(data, indent))
+  }
+  return true
+}
+
+fn validate(text) {
+  try {
+    __json_parse(str(text))
+    return true
+  } catch e {
+    return false
+  }
+}
+
+fn clone(obj) {
+  return __json_parse(__json_stringify(obj, 0))
+}
+
+fn get_path(obj, path, default_val=null) {
+  parts = str(path).split(".")
+  cur = obj
+  for p in parts {
+    if cur == null { return default_val }
+    if type(cur) == "dict" {
+      if p not in cur { return default_val }
+      cur = cur[p]
+    } elseif type(cur) == "list" {
+      try {
+        idx = int(p)
+        if idx < 0 or idx >= len(cur) { return default_val }
+        cur = cur[idx]
+      } catch e {
+        return default_val
+      }
+    } else {
+      return default_val
+    }
+  }
+  return cur
+}
+
+fn set_path(obj, path, val) {
+  parts = str(path).split(".")
+  cur = obj
+  i = 0
+  last = len(parts) - 1
+  while i < last {
+    k = parts[i]
+    if k not in cur or type(cur[k]) != "dict" {
+      cur[k] = {}
+    }
+    cur = cur[k]
+    i += 1
+  }
+  cur[parts[last]] = val
+  return obj
+}
+
+fn merge(a, b) {
+  out = clone(a)
+  for k in keys(b) {
+    if k in out and type(out[k]) == "dict" and type(b[k]) == "dict" {
+      out[k] = merge(out[k], b[k])
+    } else {
+      out[k] = clone(b[k])
+    }
+  }
+  return out
+}
+`,
+
+"std/random.emc": `// std/random.emc — Aleatoriedad en emc puro (importa math) + 2 primitivas __
+import math
+
+fn seed(s) { return __seed_rand(s) }
+fn rand() { return __rand() }
+fn uniform(a, b) { return a + (b - a) * __rand() }
+
+fn randint(a, b) {
+  lo = math.floor(a)
+  hi = math.floor(b)
+  return lo + math.floor(__rand() * (hi - lo + 1))
+}
+
+fn randrange(start, stop, step=1) {
+  vals = range(start, stop, step)
+  if len(vals) == 0 { throw "randrange() rango vacío" }
+  return choice(vals)
+}
+
+fn chance(p) { return __rand() < p }
+
+fn choice(lst) {
+  if len(lst) == 0 { throw "choice() lista vacía" }
+  return lst[math.floor(__rand() * len(lst))]
+}
+
+fn choices(lst, k=1) {
+  return [choice(lst) for _ in range(k)]
+}
+
+fn shuffle(lst) {
+  copy = lst[0:len(lst)]
+  i = len(copy) - 1
+  while i > 0 {
+    j = math.floor(__rand() * (i + 1))
+    tmp = copy[i]
+    copy[i] = copy[j]
+    copy[j] = tmp
+    i -= 1
+  }
+  return copy
+}
+
+fn sample(lst, k) {
+  if k > len(lst) { throw "sample() k mayor que la lista" }
+  return shuffle(lst)[0:k]
+}
+
+fn weighted_choice(items, weights) {
+  total = 0
+  for w in weights { total += w }
+  r = __rand() * total
+  acc = 0
+  i = 0
+  while i < len(items) {
+    acc += weights[i]
+    if r <= acc { return items[i] }
+    i += 1
+  }
+  return items[len(items) - 1]
+}
+
+fn dice(sides=6, count=1) {
+  if count == 1 { return randint(1, sides) }
+  return [randint(1, sides) for _ in range(count)]
+}
+
+fn hex_str(length=16) {
+  chars = "0123456789abcdef"
+  out = ""
+  repeat length {
+    out += chars[math.floor(__rand() * 16)]
+  }
+  return out
+}
+
+fn token(length=24) {
+  chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-"
+  out = ""
+  repeat length {
+    out += chars[math.floor(__rand() * len(chars))]
+  }
+  return out
+}
+
+fn uuid4() {
+  return "{}-{}-4{}-{}-{}".format(
+    hex_str(8),
+    hex_str(4),
+    hex_str(3),
+    choice(["8", "9", "a", "b"]) + hex_str(3),
+    hex_str(12)
+  )
+}
+
+fn gauss(mu=0, sigma=1) {
+  u1 = __rand()
+  while u1 == 0 { u1 = __rand() }
+  u2 = __rand()
+  z = math.sqrt(-2 * math.log(u1)) * math.cos(2 * math.pi * u2)
+  return mu + z * sigma
+}
+`,
+
+"std/https.emc": `// std/https.emc — Cliente HTTP en emc puro + 3 primitivas __
+import json
+
+STATUS_TEXT = {
+  "200": "OK", "201": "Created", "204": "No Content",
+  "400": "Bad Request", "401": "Unauthorized", "403": "Forbidden",
+  "404": "Not Found", "500": "Internal Server Error"
+}
+
+class Response {
+  fn new(status, ok, text, headers={}) {
+    self.status = status
+    self.ok = ok
+    self.text = text
+    self.headers = headers
+  }
+  fn status_text() {
+    k = str(self.status)
+    return STATUS_TEXT[k] if k in STATUS_TEXT else "Unknown"
+  }
+  fn json() { return json.parse(self.text) }
+}
+
+fn is_ok(status) { return status >= 200 and status < 300 }
+
+fn build_query(params) {
+  parts = []
+  for k in keys(params) {
+    parts.push(__url_encode(str(k)) + "=" + __url_encode(str(params[k])))
+  }
+  return "&".join(parts) if type("&") == "str" else _join_amp(parts)
+}
+
+fn _join_amp(parts) {
+  out = ""
+  first = true
+  for p in parts {
+    if not first { out += "&" }
+    out += p
+    first = false
+  }
+  return out
+}
+
+fn parse_query(qs) {
+  s = str(qs)
+  if s != "" and s[0] == "?" { s = s[1:len(s)] }
+  out = {}
+  if s == "" { return out }
+  for pair in s.split("&") {
+    kv = pair.split("=")
+    if len(kv) >= 1 and kv[0] != "" {
+      k = __url_decode(kv[0])
+      v = __url_decode(kv[1]) if len(kv) >= 2 else ""
+      out[k] = v
+    }
+  }
+  return out
+}
+
+fn request(url, method="GET", body=null, headers={}) {
+  opts = {"method": method, "headers": headers}
+  if body != null {
+    if type(body) == "dict" or type(body) == "list" {
+      opts["body"] = json.stringify(body)
+    } else {
+      opts["body"] = str(body)
+    }
+  }
+  raw = __http_fetch(url, opts)
+  return Response(raw["status"], raw["ok"], raw["text"], raw["headers"])
+}
+
+fn get(url, headers={}) { return request(url, "GET", null, headers) }
+fn post(url, body=null, headers={}) { return request(url, "POST", body, headers) }
+fn put(url, body=null, headers={}) { return request(url, "PUT", body, headers) }
+fn patch(url, body=null, headers={}) { return request(url, "PATCH", body, headers) }
+fn delete(url, headers={}) { return request(url, "DELETE", null, headers) }
+
+fn get_json(url, headers={}) { return get(url, headers).json() }
+fn post_json(url, body, headers={}) {
+  h = json.clone(headers)
+  h["Content-Type"] = "application/json"
+  return post(url, body, h).json()
+}
+`,
+
+"std/stm.emc": `// std/stm.emc — Streams, EventBus, Store y sistema en emc puro + primitivas __
+class Stream {
+  fn new(items) {
+    self._items = items[0:len(items)]
+  }
+  fn map(f) { return Stream([f(x) for x in self._items]) }
+  fn filter(pred) { return Stream([x for x in self._items if pred(x)]) }
+  fn take(n) { return Stream(self._items[0:n]) }
+  fn drop(n) { return Stream(self._items[n:len(self._items)]) }
+  fn reduce(f, init) {
+    acc = init
+    for x in self._items { acc = f(acc, x) }
+    return acc
+  }
+  fn for_each(f) {
+    for x in self._items { f(x) }
+    return self
+  }
+  fn count() { return len(self._items) }
+  fn to_list() { return self._items[0:len(self._items)] }
+}
+
+class EventBus {
+  fn new() { self._listeners = {} }
+  fn on(event, cb) {
+    if event not in self._listeners { self._listeners[event] = [] }
+    self._listeners[event].push(cb)
+    return self
+  }
+  fn off(event, cb=null) {
+    if event not in self._listeners { return self }
+    if cb == null {
+      self._listeners[event] = []
+    } else {
+      self._listeners[event] = [f for f in self._listeners[event] if f != cb]
+    }
+    return self
+  }
+  fn emit(event, *args, **kwargs) {
+    if event not in self._listeners { return 0 }
+    c = 0
+    for cb in self._listeners[event] {
+      cb(*args, **kwargs)
+      c += 1
+    }
+    return c
+  }
+}
+
+class Store {
+  fn new(initial={}) {
+    self._data = {}
+    for k in keys(initial) { self._data[k] = initial[k] }
+  }
+  fn get(k, def=null) { return self._data[k] if k in self._data else def }
+  fn set(k, v) { self._data[k] = v; return v }
+  fn has(k) { return k in self._data }
+  fn delete(k) {
+    if k in self._data {
+      next_d = {}
+      for key in keys(self._data) {
+        if key != k { next_d[key] = self._data[key] }
+      }
+      self._data = next_d
+      return true
+    }
+    return false
+  }
+  fn keys() { return keys(self._data) }
+  fn snapshot() {
+    snap = {}
+    for k in keys(self._data) { snap[k] = self._data[k] }
+    return snap
+  }
+}
+
+fn read_file(path) {
+  with open(path, "r") as f { return f.read() }
+}
+fn write_file(path, content) {
+  with open(path, "w") as f { f.write(str(content)) }
+  return true
+}
+fn append_file(path, content) {
+  with open(path, "a") as f { f.write(str(content)) }
+  return true
+}
+
+fn exists(path) { return __fs_exists(path) }
+fn list_files() { return __fs_list() }
+fn remove_file(path) { return __fs_remove(path) }
+fn file_size(path) { return __fs_size(path) }
+fn info() { return __sys_info() }
+fn sleep(ms) { return __sleep(ms) }
+`,
+
+"std/rpt.emc": `// std/rpt.emc — Regex Pattern Toolbox en emc puro + 5 primitivas __
+PATTERNS = {
+  "email": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+  "url": "^https?://[^\\s/$.?#].[^\\s]*$",
+  "phone_co": "^(\\+57\\s?)?3\\d{9}$",
+  "ipv4": "^((25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(25[0-5]|2[0-4]\\d|[01]?\\d\\d?)$",
+  "date_iso": "^\\d{4}-\\d{2}-\\d{2}$",
+  "date_dmy": "^\\d{2}/\\d{2}/\\d{4}$",
+  "time_24h": "^([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?$",
+  "hex_color": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+  "integer": "^-?\\d+$",
+  "decimal": "^-?\\d+(\\.\\d+)?$",
+  "strong_pw": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$",
+  "username": "^[a-zA-Z0-9_]{3,20}$",
+  "alpha_es": "^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ\\s]+$"
+}
+
+fn test(pat, text) { return __regex_test(pat, str(text)) }
+fn match(pat, text) { return __regex_match(pat, str(text)) }
+fn find_all(pat, text) { return __regex_find_all(pat, str(text)) }
+fn replace(pat, repl, text) { return __regex_replace(pat, str(repl), str(text)) }
+fn split(pat, text) { return __regex_split(pat, str(text)) }
+
+fn test_email(s) { return test(PATTERNS["email"], s) }
+fn test_url(s) { return test(PATTERNS["url"], s) }
+fn test_phone_co(s) { return test(PATTERNS["phone_co"], s) }
+fn test_num(s) { return test(PATTERNS["decimal"], str(s).trim()) }
+fn test_date(s) { return test(PATTERNS["date_iso"], s) or test(PATTERNS["date_dmy"], s) }
+fn test_password(s) { return test(PATTERNS["strong_pw"], s) }
+
+fn extract_emails(text) {
+  return find_all("[^\\s@]+@[^\\s@]+\\.[^\\s@]+", text)
+}
+fn extract_urls(text) {
+  return find_all("https?://[^\\s]+", text)
+}
+fn extract_numbers(text) {
+  return find_all("-?\\d+(?:\\.\\d+)?", text)
+}
+fn mask_digits(text, ch="*") {
+  return replace("\\d", ch, text)
+}
+fn escape(text) {
+  special = ".+*?^$()[]{}|\\\\"
+  out = ""
+  for c in str(text) {
+    if c in special { out += "\\\\" + c }
+    else { out += c }
+  }
+  return out
+}
+`,
+
+"std/datetime.emc": `// std/datetime.emc — Matemática gregoriana completa en emc puro + 2 primitivas __
+DAY_NAMES_ES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+MONTH_NAMES_ES = [
+  "", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+]
+
+fn _pad2(n) {
+  s = str(int(n))
+  return "0" + s if len(s) == 1 else s
+}
+fn _pad4(n) {
+  s = str(int(n))
+  while len(s) < 4 { s = "0" + s }
+  return s
+}
+
+fn is_leap_year(y) {
+  return (y % 4 == 0 and y % 100 != 0) or (y % 400 == 0)
+}
+
+fn days_in_month(y, m) {
+  if m == 2 { return 29 if is_leap_year(y) else 28 }
+  if m == 4 or m == 6 or m == 9 or m == 11 { return 30 }
+  return 31
+}
+
+// Algoritmo de Howard Hinnant (civil <-> días desde 1970-01-01)
+fn days_from_civil(y, m, d) {
+  yy = y - (1 if m <= 2 else 0)
+  era = yy ~/ 400
+  yoe = yy - era * 400
+  mp = m + (-3 if m > 2 else 9)
+  doy = (153 * mp + 2) ~/ 5 + d - 1
+  doe = yoe * 365 + yoe ~/ 4 - yoe ~/ 100 + doy
+  return era * 146097 + doe - 719468
+}
+
+fn civil_from_days(z) {
+  zz = z + 719468
+  era = zz ~/ 146097
+  doe = zz - era * 146097
+  yoe = (doe - doe ~/ 1460 + doe ~/ 36524 - doe ~/ 146096) ~/ 365
+  y = yoe + era * 400
+  doy = doe - (365 * yoe + yoe ~/ 4 - yoe ~/ 100)
+  mp = (5 * doy + 2) ~/ 153
+  d = doy - (153 * mp + 2) ~/ 5 + 1
+  m = mp + (3 if mp < 10 else -9)
+  if m <= 2 { y += 1 }
+  return [y, m, d]
+}
+
+class TimeDelta {
+  fn new(days=0, seconds=0) {
+    self.days = days
+    self.seconds = seconds
+  }
+  fn total_seconds() { return self.days * 86400 + self.seconds }
+  fn total_days() { return self.total_seconds() / 86400 }
+  fn add(other) {
+    return TimeDelta(self.days + other.days, self.seconds + other.seconds)
+  }
+}
+
+class Date {
+  fn new(year, month, day) {
+    self.year = int(year)
+    self.month = int(month)
+    self.day = int(day)
+  }
+  fn weekday() {
+    z = days_from_civil(self.year, self.month, self.day)
+    // 1970-01-01 fue jueves (3) en convención Lunes=0..Domingo=6
+    return ((z + 3) % 7 + 7) % 7
+  }
+  fn day_name() { return DAY_NAMES_ES[self.weekday()] }
+  fn month_name() { return MONTH_NAMES_ES[self.month] }
+  fn add_days(n) {
+    z = days_from_civil(self.year, self.month, self.day) + int(n)
+    c = civil_from_days(z)
+    return Date(c[0], c[1], c[2])
+  }
+  fn diff_days(other) {
+    return days_from_civil(self.year, self.month, self.day) - days_from_civil(other.year, other.month, other.day)
+  }
+  fn iso() {
+    return "{}-{}-{}".format(_pad4(self.year), _pad2(self.month), _pad2(self.day))
+  }
+  fn strftime(fmt="%Y-%m-%d") {
+    s = str(fmt)
+    s = s.replace("%Y", _pad4(self.year))
+    s = s.replace("%m", _pad2(self.month))
+    s = s.replace("%d", _pad2(self.day))
+    s = s.replace("%A", self.day_name())
+    s = s.replace("%B", self.month_name())
+    return s
+  }
+}
+
+class DateTime {
+  fn new(year, month, day, hour=0, minute=0, second=0) {
+    self.year = int(year)
+    self.month = int(month)
+    self.day = int(day)
+    self.hour = int(hour)
+    self.minute = int(minute)
+    self.second = int(second)
+  }
+  fn to_date() { return Date(self.year, self.month, self.day) }
+  fn timestamp() {
+    days = days_from_civil(self.year, self.month, self.day)
+    return days * 86400 + self.hour * 3600 + self.minute * 60 + self.second
+  }
+  fn add_seconds(sec) { return from_timestamp(self.timestamp() + int(sec)) }
+  fn add_minutes(m) { return self.add_seconds(m * 60) }
+  fn add_hours(h) { return self.add_seconds(h * 3600) }
+  fn add_days(d) { return self.add_seconds(d * 86400) }
+  fn diff_seconds(other) { return self.timestamp() - other.timestamp() }
+  fn iso() {
+    return "{}-{}-{}T{}:{}:{}".format(
+      _pad4(self.year), _pad2(self.month), _pad2(self.day),
+      _pad2(self.hour), _pad2(self.minute), _pad2(self.second)
+    )
+  }
+  fn strftime(fmt="%Y-%m-%d %H:%M:%S") {
+    d = self.to_date()
+    s = d.strftime(fmt)
+    s = s.replace("%H", _pad2(self.hour))
+    s = s.replace("%M", _pad2(self.minute))
+    s = s.replace("%S", _pad2(self.second))
+    return s
+  }
+}
+
+fn from_timestamp(ts_sec) {
+  total = int(ts_sec)
+  days = total ~/ 86400
+  rem = total - days * 86400
+  hour = rem ~/ 3600
+  rem = rem - hour * 3600
+  minute = rem ~/ 60
+  second = rem - minute * 60
+  c = civil_from_days(days)
+  return DateTime(c[0], c[1], c[2], hour, minute, second)
+}
+
+fn now() {
+  ms = __epoch_ms()
+  offset_min = __tz_offset_min()
+  local_sec = (ms ~/ 1000) - (offset_min * 60)
+  return from_timestamp(local_sec)
+}
+
+fn today() { return now().to_date() }
+
+fn parse_iso(text) {
+  s = str(text).trim()
+  parts = s.replace("T", " ").split(" ")
+  dp = parts[0].split("-")
+  y = int(dp[0])
+  m = int(dp[1])
+  d = int(dp[2])
+  H = 0
+  M = 0
+  S = 0
+  if len(parts) > 1 {
+    tp = parts[1].split(":")
+    H = int(tp[0])
+    if len(tp) > 1 { M = int(tp[1]) }
+    if len(tp) > 2 { S = int(tp[2]) }
+  }
+  return DateTime(y, m, d, H, M, S)
+}
+`,
+
+"std/csv.emc": `// std/csv.emc — 100% emc PURO (0 llamadas __), máquina de estados real
+fn parse(text, delimiter=",") {
+  s = str(text)
+  rows = []
+  row = []
+  cur = ""
+  in_q = false
+  i = 0
+  n = len(s)
+  while i < n {
+    ch = s[i]
+    if in_q {
+      if ch == "\\"" {
+        if i + 1 < n and s[i + 1] == "\\"" {
+          cur += "\\""
+          i += 1
+        } else {
+          in_q = false
+        }
+      } else {
+        cur += ch
+      }
+    } else {
+      if ch == "\\"" {
+        in_q = true
+      } elseif ch == delimiter {
+        row.push(cur)
+        cur = ""
+      } elseif ch == "\\n" {
+        row.push(cur)
+        rows.push(row)
+        row = []
+        cur = ""
+      } elseif ch != "\\r" {
+        cur += ch
+      }
+    }
+    i += 1
+  }
+  if cur != "" or len(row) > 0 {
+    row.push(cur)
+    rows.push(row)
+  }
+  return rows
+}
+
+fn parse_dicts(text, delimiter=",") {
+  rows = parse(text, delimiter)
+  if len(rows) == 0 { return [] }
+  headers = rows[0]
+  out = []
+  r = 1
+  while r < len(rows) {
+    item = {}
+    c = 0
+    while c < len(headers) {
+      item[headers[c]] = rows[r][c] if c < len(rows[r]) else ""
+      c += 1
+    }
+    out.push(item)
+    r += 1
+  }
+  return out
+}
+
+fn _esc(val, delimiter) {
+  s = "" if val == null else str(val)
+  if delimiter in s or "\\"" in s or "\\n" in s {
+    return "\\"" + s.replace("\\"", "\\"\\"") + "\\""
+  }
+  return s
+}
+
+fn _join_sep(items, sep) {
+  out = ""
+  first = true
+  for x in items {
+    if not first { out += sep }
+    out += x
+    first = false
+  }
+  return out
+}
+
+fn stringify(rows, delimiter=",") {
+  lines = []
+  for row in rows {
+    lines.push(_join_sep([_esc(v, delimiter) for v in row], delimiter))
+  }
+  return _join_sep(lines, "\\n")
+}
+
+fn stringify_dicts(items, headers=null, delimiter=",") {
+  if len(items) == 0 { return "" }
+  hdr = headers if headers != null else keys(items[0])
+  rows = [hdr]
+  for it in items {
+    rows.push([it[k] if k in it else "" for k in hdr])
+  }
+  return stringify(rows, delimiter)
+}
+
+fn column(rows, key_or_idx) {
+  return [r[key_or_idx] for r in rows]
+}
+
+fn read_csv(path, delimiter=",") {
+  with open(path, "r") as f {
+    return parse(f.read(), delimiter)
+  }
+}
+
+fn write_csv(path, rows, delimiter=",") {
+  with open(path, "w") as f {
+    f.write(stringify(rows, delimiter))
+  }
+  return true
+}
+`,
+
+"std/logging.emc": `// std/logging.emc — 100% emc PURO (0 llamadas __), importa datetime
+import datetime
+
+DEBUG = 10
+INFO = 20
+WARNING = 30
+ERROR = 40
+CRITICAL = 50
+
+LEVEL_NAMES = {
+  "10": "DEBUG",
+  "20": "INFO",
+  "30": "WARNING",
+  "40": "ERROR",
+  "50": "CRITICAL"
+}
+
+class Logger {
+  fn new(name="root", level=20, file_path=null, fmt="[{ts}] [{level}] [{name}] {msg}") {
+    self.name = name
+    self.level = level
+    self.file_path = file_path
+    self.fmt = fmt
+    self._history = []
+  }
+  fn set_level(lvl) { self.level = lvl; return self }
+  fn log(lvl, msg) {
+    if lvl < self.level { return null }
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    lname = LEVEL_NAMES[str(lvl)] if str(lvl) in LEVEL_NAMES else str(lvl)
+    line = self.fmt.format(ts=ts, level=lname, name=self.name, msg=msg)
+    self._history.push(line)
+    write(line)
+    if self.file_path != null {
+      with open(self.file_path, "a") as f {
+        f.write(line + "\\n")
+      }
+    }
+    return line
+  }
+  fn debug(msg) { return self.log(DEBUG, msg) }
+  fn info(msg) { return self.log(INFO, msg) }
+  fn warning(msg) { return self.log(WARNING, msg) }
+  fn error(msg) { return self.log(ERROR, msg) }
+  fn critical(msg) { return self.log(CRITICAL, msg) }
+  fn get_history() { return self._history[0:len(self._history)] }
+}
+
+_loggers = {}
+
+fn get_logger(name="root") {
+  if name not in _loggers {
+    _loggers[name] = Logger(name)
+  }
+  return _loggers[name]
+}
+
+_default = get_logger("root")
+fn set_level(lvl) { return _default.set_level(lvl) }
+fn debug(msg) { return _default.debug(msg) }
+fn info(msg) { return _default.info(msg) }
+fn warning(msg) { return _default.warning(msg) }
+fn error(msg) { return _default.error(msg) }
+fn critical(msg) { return _default.critical(msg) }
+fn get_history() { return _default.get_history() }
+`,
+
+"std/argparse.emc": `// std/argparse.emc — 100% emc PURO (0 llamadas __)
+class ArgumentParser {
+  fn new(prog="app.emc", description="") {
+    self.prog = prog
+    self.description = description
+    self._opts = []
+    self._pos = []
+  }
+
+  fn add_argument(flag, short=null, help="", default=null, type_name="str", required=false, choices=null, action="store") {
+    spec = {
+      "flag": flag,
+      "short": short,
+      "name": flag.replace("--", "").replace("-", "_"),
+      "help": help,
+      "default": default,
+      "type_name": type_name,
+      "required": required,
+      "choices": choices,
+      "action": action
+    }
+    if flag.starts_with("-") {
+      self._opts.push(spec)
+    } else {
+      self._pos.push(spec)
+    }
+    return self
+  }
+
+  fn _coerce(val, tname) {
+    if tname == "int" { return int(val) }
+    if tname == "float" { return float(val) }
+    if tname == "bool" {
+      low = str(val).lower()
+      return low == "true" or low == "1" or low == "yes" or low == "si"
+    }
+    return str(val)
+  }
+
+  fn _find_opt(tok) {
+    for sp in self._opts {
+      if sp["flag"] == tok or (sp["short"] != null and sp["short"] == tok) {
+        return sp
+      }
+    }
+    return null
+  }
+
+  fn parse_args(argv) {
+    tokens = argv
+    if type(argv) == "str" {
+      tokens = [t for t in argv.trim().split(" ") if t != ""]
+    }
+    res = {}
+    for sp in self._opts {
+      res[sp["name"]] = false if sp["action"] == "store_true" else sp["default"]
+    }
+    for sp in self._pos {
+      res[sp["name"]] = sp["default"]
+    }
+
+    pos_idx = 0
+    i = 0
+    n = len(tokens)
+    while i < n {
+      tok = str(tokens[i])
+      if tok.starts_with("--") and "=" in tok {
+        eq_pos = tok.find("=")
+        k_tok = tok[0:eq_pos]
+        v_tok = tok[eq_pos + 1:len(tok)]
+        sp = self._find_opt(k_tok)
+        if sp == null { throw "Opción desconocida: " + k_tok }
+        val = self._coerce(v_tok, sp["type_name"])
+        if sp["choices"] != null and val not in sp["choices"] {
+          throw "Valor inválido para {}: {}".format(k_tok, val)
+        }
+        res[sp["name"]] = val
+      } elseif tok.starts_with("-") {
+        sp = self._find_opt(tok)
+        if sp == null { throw "Opción desconocida: " + tok }
+        if sp["action"] == "store_true" {
+          res[sp["name"]] = true
+        } else {
+          if i + 1 >= n { throw "Falta valor para " + tok }
+          i += 1
+          val = self._coerce(tokens[i], sp["type_name"])
+          if sp["choices"] != null and val not in sp["choices"] {
+            throw "Valor inválido para {}: {}".format(tok, val)
+          }
+          res[sp["name"]] = val
+        }
+      } else {
+        if pos_idx < len(self._pos) {
+          sp = self._pos[pos_idx]
+          res[sp["name"]] = self._coerce(tok, sp["type_name"])
+          pos_idx += 1
+        }
+      }
+      i += 1
+    }
+
+    for sp in self._opts + self._pos {
+      if sp["required"] and res[sp["name"]] == null {
+        throw "Falta argumento requerido: " + sp["flag"]
+      }
+    }
+    return res
+  }
+
+  fn format_help() {
+    out = "Uso: " + self.prog
+    if self.description != "" { out += "\\n" + self.description }
+    out += "\\nOpciones:"
+    for sp in self._opts {
+      sh = (sp["short"] + ", ") if sp["short"] != null else ""
+      out += "\\n  {}{:<14} {}".format(sh, sp["flag"], sp["help"])
+    }
+    return out
+  }
+}
+`,
+
+"std/collections.emc": `// std/collections.emc — 100% emc PURO (0 llamadas __)
+class Counter {
+  fn new(items=null) {
+    self._data = {}
+    if items != null { self.update(items) }
+  }
+  fn add(item, n=1) {
+    k = str(item)
+    if k not in self._data { self._data[k] = 0 }
+    self._data[k] += n
+    return self._data[k]
+  }
+  fn update(items) {
+    if type(items) == "dict" {
+      for k in keys(items) { self.add(k, items[k]) }
+    } else {
+      for x in items { self.add(x, 1) }
+    }
+    return self
+  }
+  fn get(item, default_val=0) {
+    k = str(item)
+    return self._data[k] if k in self._data else default_val
+  }
+  fn total() {
+    t = 0
+    for k in keys(self._data) { t += self._data[k] }
+    return t
+  }
+  fn most_common(n=null) {
+    pairs = [[k, self._data[k]] for k in keys(self._data)]
+    s = sorted(pairs, reverse=true, key=p => p[1])
+    if n == null { return s }
+    return s[0:n]
+  }
+  fn elements() {
+    out = []
+    for k in keys(self._data) {
+      repeat self._data[k] { out.push(k) }
+    }
+    return out
+  }
+  fn subtract(other) {
+    if type(other) == "dict" {
+      for k in keys(other) { self.add(k, -other[k]) }
+    } else {
+      for x in other { self.add(x, -1) }
+    }
+    return self
+  }
+  fn to_dict() {
+    out = {}
+    for k in keys(self._data) { out[k] = self._data[k] }
+    return out
+  }
+}
+
+class Deque {
+  fn new(items=null, maxlen=null) {
+    self._arr = []
+    self.maxlen = maxlen
+    if items != null {
+      for x in items { self.append(x) }
+    }
+  }
+  fn append(x) {
+    self._arr.push(x)
+    if self.maxlen != null and len(self._arr) > self.maxlen {
+      self._arr = self._arr[1:len(self._arr)]
+    }
+    return self
+  }
+  fn append_left(x) {
+    self._arr = [x] + self._arr
+    if self.maxlen != null and len(self._arr) > self.maxlen {
+      self._arr = self._arr[0:self.maxlen]
+    }
+    return self
+  }
+  fn pop() {
+    if len(self._arr) == 0 { return null }
+    return self._arr.pop()
+  }
+  fn pop_left() {
+    if len(self._arr) == 0 { return null }
+    v = self._arr[0]
+    self._arr = self._arr[1:len(self._arr)]
+    return v
+  }
+  fn peek() { return self._arr[len(self._arr) - 1] if len(self._arr) > 0 else null }
+  fn peek_left() { return self._arr[0] if len(self._arr) > 0 else null }
+  fn rotate(k=1) {
+    n = len(self._arr)
+    if n == 0 { return self }
+    r = ((k % n) + n) % n
+    if r > 0 { self._arr = self._arr[n - r:n] + self._arr[0:n - r] }
+    return self
+  }
+  fn clear() { self._arr = []; return self }
+  fn size() { return len(self._arr) }
+  fn to_list() { return self._arr[0:len(self._arr)] }
+}
+
+class DefaultDict {
+  fn new(default_fn) {
+    self._data = {}
+    self._default_fn = default_fn
+  }
+  fn get(k) {
+    key = str(k)
+    if key not in self._data {
+      self._data[key] = self._default_fn()
+    }
+    return self._data[key]
+  }
+  fn set(k, v) { self._data[str(k)] = v; return v }
+  fn has(k) { return str(k) in self._data }
+  fn keys() { return keys(self._data) }
+  fn values() { return values(self._data) }
+  fn items() { return items(self._data) }
+  fn to_dict() {
+    out = {}
+    for k in keys(self._data) { out[k] = self._data[k] }
+    return out
+  }
+}
+
+class OrderedDict {
+  fn new() {
+    self._keys = []
+    self._data = {}
+  }
+  fn set(k, v) {
+    key = str(k)
+    if key not in self._data { self._keys.push(key) }
+    self._data[key] = v
+    return v
+  }
+  fn get(k, def=null) {
+    key = str(k)
+    return self._data[key] if key in self._data else def
+  }
+  fn delete(k) {
+    key = str(k)
+    if key not in self._data { return false }
+    self._keys = [x for x in self._keys if x != key]
+    next_d = {}
+    for x in self._keys { next_d[x] = self._data[x] }
+    self._data = next_d
+    return true
+  }
+  fn move_to_end(k) {
+    key = str(k)
+    if key not in self._data { return false }
+    self._keys = [x for x in self._keys if x != key]
+    self._keys.push(key)
+    return true
+  }
+  fn pop_item() {
+    if len(self._keys) == 0 { return null }
+    k = self._keys.pop()
+    v = self._data[k]
+    next_d = {}
+    for x in self._keys { next_d[x] = self._data[x] }
+    self._data = next_d
+    return [k, v]
+  }
+  fn keys() { return self._keys[0:len(self._keys)] }
+  fn values() { return [self._data[k] for k in self._keys] }
+  fn items() { return [[k, self._data[k]] for k in self._keys] }
+}
+
+class Stack {
+  fn new() { self._arr = [] }
+  fn push(x) { self._arr.push(x); return self }
+  fn pop() { return self._arr.pop() if len(self._arr) > 0 else null }
+  fn peek() { return self._arr[len(self._arr) - 1] if len(self._arr) > 0 else null }
+  fn is_empty() { return len(self._arr) == 0 }
+  fn size() { return len(self._arr) }
+}
+
+class Queue {
+  fn new() { self._dq = Deque() }
+  fn enqueue(x) { self._dq.append(x); return self }
+  fn dequeue() { return self._dq.pop_left() }
+  fn peek() { return self._dq.peek_left() }
+  fn is_empty() { return self._dq.size() == 0 }
+  fn size() { return self._dq.size() }
+}
+`
+};
+
+/* ==========================================================================
+   2. USER FILES: demo_v2.emc & test_stdlib.emc
+   ========================================================================== */
+
+const DEMO_V2 = `// === EMC Studio v2 — 14 Librerías en código emc puro ===
+import math
+from text import title, slugify, is_palindrome
+import list as lst
+import random
+import datetime as dt
+import csv
+import rpt
+from collections import Counter, Deque
+
+// 1. Atajos v2: +=, ~/=, ternario y comprehensions
+vida = 100
+vida -= 15
+vida ~/= 2
+write("Vida:", vida, "| 7 ~/ 2 =", 7 ~/ 2)
+
+pares = [x ** 2 for x in range(1, 7) if x % 2 == 0]
+write("Cuadrados pares:", pares)
+write("Estado:", "alta" if vida > 30 else "baja")
+
+// 2. Librerías en emc puro
+write("math.fib(10):", math.fib(10), "| is_prime(29):", math.is_prime(29))
+write("text.slugify:", slugify("¡Hola Mundo EMC v2!"))
+write("text.is_palindrome:", is_palindrome("Anita lava la tina"))
+write("list.std_dev:", round(lst.std_dev([2, 4, 4, 4, 5, 5, 7, 9]), 3))
+write("random.uuid4:", random.uuid4())
+write("datetime.now:", dt.now().strftime("%A %d de %B, %Y %H:%M"))
+write("csv.parse_dicts:", csv.parse_dicts('nombre,ciudad\\n"Ana, M.",Cartago\\nLuis,Cali'))
+write("rpt.test_email:", rpt.test_email("dev@emc.io"))
+
+// 3. Generador real con yield + POO con herencia y super
+fn contar(n) {
+  for i in range(n) { yield i * 10 }
+}
+g = contar(4)
+write("yield:", next(g), "| resto:", [x for x in g])
+
+cnt = Counter(["rojo", "azul", "rojo", "verde"])
+dq = Deque([1, 2])
+dq.append_left(0)
+write("Counter:", cnt.most_common(2), "| Deque:", dq.to_list())
+`;
+
+const TEST_STDLIB = `// === Batería de pruebas reales para las 14 librerías std/*.emc ===
+passed = 0
+failed = 0
+
+fn check(name, f) {
+  try {
+    res = f()
+    if res == false { throw "Assertion failed" }
+    write("PASS ✅ " + name)
+    passed += 1
+  } catch e {
+    write("FAIL ❌ " + name + " -> " + str(e))
+    failed += 1
+  }
+}
+
+check("1. std/math.emc", () => {
+  import math
+  if math.factorial(5) != 120 { return false }
+  if math.gcd(48, 18) != 6 { return false }
+  if math.lcm(4, 6) != 12 { return false }
+  if not math.is_prime(29) or math.is_prime(25) { return false }
+  if math.fib(10) != 55 { return false }
+  if math.median([3, 1, 2]) != 2 { return false }
+  if math.comb(5, 2) != 10 { return false }
+  return true
+})
+
+check("2. std/text.emc", () => {
+  import text
+  if text.trim("  hola  ") != "hola" { return false }
+  if text.reverse_str("emc") != "cme" { return false }
+  if text.snake_case("Hola Mundo") != "hola_mundo" { return false }
+  if text.camel_case("hola_mundo") != "holaMundo" { return false }
+  if text.slugify("¡Café con Leche!") != "cafe-con-leche" { return false }
+  if not text.is_palindrome("Anita lava la tina") { return false }
+  return true
+})
+
+check("3. std/time.emc", () => {
+  import time
+  sw = time.Stopwatch()
+  sw.start()
+  total = 0
+  repeat 50 { total += 1 }
+  ms = sw.stop()
+  return ms >= 0 and time.now_sec() > 0
+})
+
+check("4. std/list.emc (100% puro)", () => {
+  import list as L
+  if L.sum([1, 2, 3, 4]) != 10 { return false }
+  if L.unique([1, 2, 2, 3, 1]) != [1, 2, 3] { return false }
+  if L.flatten([1, [2, [3]]]) != [1, 2, 3] { return false }
+  if L.binary_search([10, 20, 30, 40], 30) != 2 { return false }
+  if L.rotate([1, 2, 3, 4], 1) != [2, 3, 4, 1] { return false }
+  return true
+})
+
+check("5. std/json.emc", () => {
+  import json
+  d = {"user": {"name": "Ana", "nums": [10, 20]}}
+  json.write_json("_test.json", d)
+  loaded = json.read_json("_test.json")
+  if json.get_path(loaded, "user.name") != "Ana" { return false }
+  if not json.validate('{"ok":true}') or json.validate("{mal}") { return false }
+  return true
+})
+
+check("6. std/random.emc", () => {
+  import random
+  r = random.randint(1, 6)
+  if r < 1 or r > 6 { return false }
+  if len(random.sample([1, 2, 3, 4, 5], 3)) != 3 { return false }
+  if len(random.uuid4()) != 36 { return false }
+  return true
+})
+
+check("7. std/https.emc", () => {
+  import https
+  q = https.build_query({"a": "1", "b": "hola mundo"})
+  p = https.parse_query(q)
+  if p["a"] != "1" or p["b"] != "hola mundo" { return false }
+  resp = https.Response(200, true, '{"ok":true}')
+  return resp.status_text() == "OK" and resp.json()["ok"] == true
+})
+
+check("8. std/stm.emc", () => {
+  import stm
+  out = stm.Stream([1, 2, 3, 4, 5]).filter(x => x % 2 == 1).map(x => x * 10).to_list()
+  if out != [10, 30, 50] { return false }
+  st = stm.Store({"a": 1})
+  st.set("b", 2)
+  if st.get("b") != 2 { return false }
+  stm.write_file("_stm.txt", "hola")
+  return stm.read_file("_stm.txt") == "hola"
+})
+
+check("9. std/rpt.emc", () => {
+  import rpt
+  if not rpt.test_email("dev@emc.io") { return false }
+  if not rpt.test_phone_co("+57 3001234567") { return false }
+  if rpt.extract_numbers("v2 en 2027") != ["2", "2027"] { return false }
+  if rpt.mask_digits("tel 123") != "tel ***" { return false }
+  return true
+})
+
+check("10. std/datetime.emc", () => {
+  import datetime as dt
+  if not dt.is_leap_year(2024) or dt.is_leap_year(2023) { return false }
+  d = dt.parse_iso("2027-01-02T02:11:00")
+  if d.add_days(10).iso() != "2027-01-12" { return false }
+  return d.diff_days(d) == 0 if false else d.to_date().diff_days(dt.Date(2027, 1, 1)) == 1
+})
+
+check("11. std/csv.emc (100% puro)", () => {
+  import csv
+  txt = 'nombre,ciudad\\n"Ana, M.",Cartago\\nLuis,Cali'
+  ds = csv.parse_dicts(txt)
+  if len(ds) != 2 or ds[0]["nombre"] != "Ana, M." { return false }
+  back = csv.stringify_dicts(ds)
+  return "Cartago" in back
+})
+
+check("12. std/logging.emc (100% puro)", () => {
+  import logging
+  lg = logging.Logger("test", logging.INFO, "_test.log")
+  lg.debug("ignorado")
+  lg.info("ok")
+  return len(lg.get_history()) == 1
+})
+
+check("13. std/argparse.emc (100% puro)", () => {
+  import argparse
+  p = argparse.ArgumentParser("demo.emc", "Prueba CLI")
+  p.add_argument("--user", short="-u", default="invitado")
+  p.add_argument("--limit", type_name="int", default=5)
+  p.add_argument("--debug", action="store_true")
+  args = p.parse_args("-u Ana --limit=12 --debug")
+  return args["user"] == "Ana" and args["limit"] == 12 and args["debug"] == true
+})
+
+check("14. std/collections.emc (100% puro)", () => {
+  import collections as col
+  c = col.Counter(["a", "b", "a"])
+  if c.get("a") != 2 or c.total() != 3 { return false }
+  dq = col.Deque([1, 2], 3)
+  dq.append_left(0)
+  dq.append(9)
+  if dq.to_list() != [1, 2, 9] { return false }
+  od = col.OrderedDict()
+  od.set("x", 1)
+  od.set("y", 2)
+  od.move_to_end("x")
+  return od.keys() == ["y", "x"]
+})
+
+write("")
+write("RESUMEN FINAL: {}/{} librerías OK (fallos: {})".format(passed, passed + failed, failed))
+`;
+
+/* Metadata for Files Audit & Guide */
+const STD_AUDIT = [
+  { name: "math", bridges: ["__abs", "__floor", "__ceil", "__round", "__trunc", "__sqrt", "__cbrt", "__pow", "__exp", "__log", "__log10", "__sin", "__cos", "__tan", "__asin", "__acos", "__atan", "__atan2"] },
+  { name: "text", bridges: ["__str_upper", "__str_lower", "__ord", "__chr"] },
+  { name: "time", bridges: ["__epoch_ms", "__perf_ms", "__sleep"] },
+  { name: "list", bridges: [] },
+  { name: "json", bridges: ["__json_parse", "__json_stringify"] },
+  { name: "random", bridges: ["__rand", "__seed_rand"] },
+  { name: "https", bridges: ["__http_fetch", "__url_encode", "__url_decode"] },
+  { name: "stm", bridges: ["__fs_exists", "__fs_list", "__fs_remove", "__fs_size", "__sys_info", "__sleep"] },
+  { name: "rpt", bridges: ["__regex_test", "__regex_match", "__regex_find_all", "__regex_replace", "__regex_split"] },
+  { name: "datetime", bridges: ["__epoch_ms", "__tz_offset_min"] },
+  { name: "csv", bridges: [] },
+  { name: "logging", bridges: [] },
+  { name: "argparse", bridges: [] },
+  { name: "collections", bridges: [] }
+];
+
+const GUIDE_SNIPPETS = [
+  { title: "1. Asignación compuesta y ~/", desc: "+= -= *= /= %= ~/= y división entera ~/ (// sigue siendo comentario).", code: `x = 10\nx += 5\nx ~/= 4\nwrite(x, -7 ~/ 2)` },
+  { title: "2. from mod import ...", desc: "Importa funciones o constantes directo desde std/*.emc.", code: `from math import fib, is_prime, pi\nwrite(fib(10), is_prime(29), round(pi, 4))` },
+  { title: "3. Comprehensions y slicing", desc: "List, dict y set comprehensions + obj[a:b].", code: `l = [x * 2 for x in range(6) if x % 2 == 0]\nd = {str(x): x ** 2 for x in range(4)}\nwrite(l[1:3], d)` },
+  { title: "4. *args, **kwargs y .format()", desc: "Argumentos variables, unpacking y formato nombrado.", code: `fn f(a, *args, **kw) { return "{} {} {}".format(a, args, kw) }\nwrite(f(1, *[2, 3], **{"ok": true}))` },
+  { title: "5. Generadores yield y Decoradores @", desc: "Evaluación perezosa con async function* y @decorador.", code: `fn eco(f) {\n  return fn(*a, **k) { write("-> call"); return f(*a, **k) }\n}\n@eco\nfn doble(n) { return n * 2 }\nwrite(doble(7))` },
+  { title: "6. with open(...) sobre localStorage", desc: "Context manager que cierra el archivo aunque haya error.", code: `with open("nota.txt", "w") as f { f.write("Hola EMC") }\nwith open("nota.txt", "r") as f { write(f.read(), f.closed) }` }
+];
+
+/* ==========================================================================
+   3. SINGLE-PASS SYNTAX HIGHLIGHTER (con color propio para __nativos)
+   ========================================================================== */
+
+const HL_CTRL = new Set([
+  "if", "elseif", "elif", "else", "while", "for", "in", "repeat",
+  "break", "continue", "return", "try", "catch", "finally", "throw",
+  "with", "as", "import", "from", "yield", "pass"
+]);
+const HL_STRUCT = new Set([
+  "fn", "class", "new", "super", "self", "and", "or", "not", "is",
+  "true", "false", "null", "none"
+]);
+const HL_BUILTINS = new Set([
+  "write", "print", "input", "num", "str", "int", "float", "bool", "list",
+  "dict", "set", "len", "type", "range", "open", "zip", "enumerate", "sorted",
+  "reversed", "next", "iter", "all", "any", "Counter", "sum", "min", "max",
+  "abs", "round", "keys", "values", "items", "has", "push", "pop", "insert",
+  "remove", "slice", "join", "split", "ord", "chr", "repr", "isinstance",
+  "hasattr", "getattr", "setattr"
+]);
+const HL_MODULES = new Set(STD_AUDIT.map(x => x.name));
+
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function highlightEmc(src) {
+  const len = src.length;
+  let i = 0, out = "", prevKeyword = "";
+  const span = (cls, txt) => `<span class="${cls}">${escapeHtml(txt)}</span>`;
+
+  while (i < len) {
+    const ch = src[i], next = src[i + 1];
+
+    if (ch === "/" && next === "/") {
+      let j = i + 2;
+      while (j < len && src[j] !== "\n") j++;
+      out += span("tok-comment", src.slice(i, j));
+      i = j; continue;
+    }
+    if (ch === '"' || ch === "'") {
+      const q = ch; let j = i + 1;
+      while (j < len) {
+        if (src[j] === "\\") { j += 2; continue; }
+        if (src[j] === q) { j++; break; }
+        j++;
+      }
+      out += span("tok-str", src.slice(i, j));
+      prevKeyword = ""; i = j; continue;
+    }
+    if (ch === "@" && i + 1 < len && /[a-zA-Z_]/.test(next)) {
+      let j = i + 1;
+      while (j < len && /[a-zA-Z0-9_.]/.test(src[j])) j++;
+      out += span("tok-dec", src.slice(i, j));
+      prevKeyword = ""; i = j; continue;
+    }
+    if (/[0-9]/.test(ch)) {
+      let j = i + 1;
+      while (j < len && /[0-9]/.test(src[j])) j++;
+      if (src[j] === "." && /[0-9]/.test(src[j + 1])) {
+        j++; while (j < len && /[0-9]/.test(src[j])) j++;
+      }
+      out += span("tok-num", src.slice(i, j));
+      prevKeyword = ""; i = j; continue;
+    }
+    if (/[a-zA-Z_]/.test(ch)) {
+      let j = i + 1;
+      while (j < len && /[a-zA-Z0-9_]/.test(src[j])) j++;
+      const word = src.slice(i, j);
+      let k = j;
+      while (k < len && (src[k] === " " || src[k] === "\t")) k++;
+      const followedByParen = src[k] === "(";
+
+      if (word.startsWith("__") && word.length > 2) {
+        out += span("tok-native", word);
+        prevKeyword = "";
+      } else if (HL_CTRL.has(word)) {
+        out += span("tok-kw-ctrl", word); prevKeyword = word;
+      } else if (HL_STRUCT.has(word)) {
+        out += span("tok-kw-struct", word); prevKeyword = word;
+      } else if (prevKeyword === "fn") {
+        out += span("tok-fn", word); prevKeyword = "";
+      } else if (prevKeyword === "class") {
+        out += span("tok-type", word); prevKeyword = "";
+      } else if (HL_BUILTINS.has(word)) {
+        out += span("tok-fn", word); prevKeyword = "";
+      } else if (HL_MODULES.has(word)) {
+        out += span("tok-type", word); prevKeyword = "";
+      } else if (/^[A-Z][a-zA-Z0-9_]*$/.test(word)) {
+        out += span("tok-type", word); prevKeyword = "";
+      } else if (followedByParen) {
+        out += span("tok-fn", word); prevKeyword = "";
+      } else {
+        out += span("tok-var", word); prevKeyword = "";
+      }
+      i = j; continue;
+    }
+    const three = src.slice(i, i + 3);
+    if (three === "~/=") { out += span("tok-op", three); prevKeyword = ""; i += 3; continue; }
+    const two = src.slice(i, i + 2);
+    if (["~/", "+=", "-=", "*=", "/=", "%=", "==", "!=", "<=", ">=", "=>", "**", "&&", "||"].includes(two)) {
+      out += span("tok-op", two); prevKeyword = ""; i += 2; continue;
+    }
+    if (ch === " " || ch === "\t" || ch === "\r" || ch === "\n") {
+      out += ch; if (ch === "\n") prevKeyword = ""; i++; continue;
+    }
+    if ("{}[]()".includes(ch)) { out += span("tok-punc", ch); prevKeyword = ""; i++; continue; }
+    if ("=+-*/%<>!.,:@".includes(ch)) { out += span("tok-op", ch); prevKeyword = ""; i++; continue; }
+    out += escapeHtml(ch); i++;
+  }
+  if (src.endsWith("\n") || src === "") out += " ";
+  return out;
+}
+
+/* ==========================================================================
+   4. RUNTIME TYPES & EXPLICIT NATIVE_BRIDGES TABLE (__)
+   ========================================================================== */
+
+class EmcError extends Error { constructor(msg, line = null) { super(msg); this.line = line; } }
+class EmcAbort extends Error { constructor() { super("Ejecución detenida por el usuario."); } }
+class EmcReturn { constructor(v) { this.value = v; } }
+class EmcBreak {}
+class EmcContinue {}
+
+function emcKey(v) {
+  if (v === null) return "null";
+  if (typeof v === "object") return JSON.stringify(v);
+  return typeof v + ":" + String(v);
+}
+
+class EmcSet {
+  constructor(items = []) { this._map = new Map(); for (const it of items) this.add(it); }
+  add(x) { this._map.set(emcKey(x), x); return null; }
+  remove(x) { this._map.delete(emcKey(x)); return null; }
+  has(x) { return this._map.has(emcKey(x)); }
+  clear() { this._map.clear(); return null; }
+  get size() { return this._map.size; }
+  toList() { return Array.from(this._map.values()); }
+  union(o) { return new EmcSet([...this.toList(), ...toIterableArray(o)]); }
+  intersection(o) { const s = new EmcSet(toIterableArray(o)); return new EmcSet(this.toList().filter(x => s.has(x))); }
+  difference(o) { const s = new EmcSet(toIterableArray(o)); return new EmcSet(this.toList().filter(x => !s.has(x))); }
+}
+
+class EmcFile {
+  constructor(path, mode, fsApi) {
+    this.name = path; this.mode = mode || "r"; this._fs = fsApi; this.closed = false;
+    if (this.mode === "w") this._fs.write(path, "");
+    else if (this.mode === "a") { if (!this._fs.exists(path)) this._fs.write(path, ""); }
+    else if (this.mode === "r" && !this._fs.exists(path)) throw new EmcError(`Archivo no encontrado: '${path}'`);
+  }
+  _chk() { if (this.closed) throw new EmcError(`El archivo '${this.name}' está cerrado`); }
+  read() { this._chk(); return this._fs.read(this.name); }
+  readlines() { this._chk(); const c = this._fs.read(this.name); return c === "" ? [] : c.split(/\r?\n/); }
+  write(s) {
+    this._chk();
+    if (this.mode === "r") throw new EmcError(`Archivo '${this.name}' en modo solo lectura`);
+    this._fs.write(this.name, this._fs.read(this.name) + formatValue(s, false));
+    return null;
+  }
+  writeline(s) { return this.write(formatValue(s, false) + "\n"); }
+  close() { this.closed = true; return null; }
+}
+
+class EmcGenerator {
+  constructor(asyncGen, name = "<gen>") { this._gen = asyncGen; this.name = name; this.done = false; }
+  async next(hasDef = false, defVal = null) {
+    if (this.done) { if (hasDef) return defVal; throw new EmcError("Generador agotado"); }
+    const res = await this._gen.next();
+    if (res.done) { this.done = true; if (hasDef) return defVal; throw new EmcError("Generador agotado"); }
+    return res.value;
+  }
+}
+
+class EmcFunction {
+  constructor(name, params, body, closure, isGenerator = false, isLambda = false) {
+    this.name = name || "<fn>"; this.params = params; this.body = body;
+    this.closure = closure; this.isGenerator = isGenerator; this.isLambda = isLambda;
+  }
+}
+class EmcClass {
+  constructor(name, parent, methods) { this.name = name; this.parent = parent; this.methods = methods; }
+  findMethod(n) { return this.methods.has(n) ? this.methods.get(n) : (this.parent ? this.parent.findMethod(n) : null); }
+}
+class EmcInstance { constructor(klass) { this.klass = klass; this.fields = Object.create(null); } }
+
+class Env {
+  constructor(parent = null) { this.parent = parent; this.vars = Object.create(null); }
+  define(name, value) { this.vars[name] = value; }
+  get(name, line = null) {
+    if (Object.prototype.hasOwnProperty.call(this.vars, name)) return this.vars[name];
+    if (this.parent) return this.parent.get(name, line);
+    throw new EmcError(`Variable o función no definida: '${name}'`, line);
+  }
+  set(name, value) {
+    let cur = this;
+    while (cur) { if (Object.prototype.hasOwnProperty.call(cur.vars, name)) { cur.vars[name] = value; return; } cur = cur.parent; }
+    this.vars[name] = value;
+  }
+}
+
+function isTruthy(v) {
+  if (v === null || v === undefined || v === false || v === 0 || v === "") return false;
+  if (Array.isArray(v)) return v.length > 0;
+  if (v instanceof EmcSet) return v.size > 0;
+  if (typeof v === "object" && !(v instanceof EmcFunction) && !(v instanceof EmcClass) && !(v instanceof EmcInstance) && !(v instanceof EmcFile) && !(v instanceof EmcGenerator)) {
+    return Object.keys(v).length > 0;
+  }
+  return true;
+}
+
+function toIterableArray(v) {
+  if (Array.isArray(v)) return v;
+  if (typeof v === "string") return Array.from(v);
+  if (v instanceof EmcSet) return v.toList();
+  if (v && typeof v === "object" && !(v instanceof EmcInstance) && !(v instanceof EmcFile) && !(v instanceof EmcGenerator)) return Object.keys(v);
+  throw new EmcError(`Tipo no iterable: ${emcType(v)}`);
+}
+async function toIterableAsync(v) {
+  if (v instanceof EmcGenerator) {
+    const out = [];
+    while (!v.done) { const r = await v._gen.next(); if (r.done) { v.done = true; break; } out.push(r.value); }
+    return out;
+  }
+  return toIterableArray(v);
+}
+
+function emcType(v) {
+  if (v === null || v === undefined) return "null";
+  if (typeof v === "number") return "num";
+  if (typeof v === "string") return "str";
+  if (typeof v === "boolean") return "bool";
+  if (Array.isArray(v)) return "list";
+  if (v instanceof EmcSet) return "set";
+  if (v instanceof EmcFile) return "file";
+  if (v instanceof EmcGenerator) return "generator";
+  if (v instanceof EmcClass) return "class";
+  if (v instanceof EmcInstance) return v.klass.name;
+  if (v instanceof EmcFunction || typeof v === "function") return "fn";
+  if (typeof v === "object") return "dict";
+  return typeof v;
+}
+
+function formatValue(v, quoteStr = false) {
+  if (v === null || v === undefined) return "null";
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "number") return String(v);
+  if (typeof v === "string") return quoteStr ? JSON.stringify(v) : v;
+  if (Array.isArray(v)) return "[" + v.map(x => formatValue(x, true)).join(", ") + "]";
+  if (v instanceof EmcSet) return "set{" + v.toList().map(x => formatValue(x, true)).join(", ") + "}";
+  if (v instanceof EmcFile) return `<file '${v.name}' ${v.closed ? "closed" : v.mode}>`;
+  if (v instanceof EmcGenerator) return `<generator ${v.name}>`;
+  if (v instanceof EmcClass) return `<class ${v.name}>`;
+  if (v instanceof EmcInstance) {
+    return `${v.klass.name}{${Object.entries(v.fields).map(([k, val]) => `${k}: ${formatValue(val, true)}`).join(", ")}}`;
+  }
+  if (v instanceof EmcFunction) return `<fn ${v.name}>`;
+  if (typeof v === "function") return `<builtin>`;
+  if (typeof v === "object") return "{" + Object.entries(v).map(([k, val]) => `${JSON.stringify(k)}: ${formatValue(val, true)}`).join(", ") + "}";
+  return String(v);
+}
+
+function formatString(tpl, posArgs, kwArgs) {
+  let idx = 0;
+  return String(tpl).replace(/\{\{|\}\}|\{([^}]*)\}/g, (m, rawKey) => {
+    if (m === "{{") return "{";
+    if (m === "}}") return "}";
+    const [key, spec] = rawKey.split(":");
+    let val;
+    if (key === "") {
+      if (idx >= posArgs.length) throw new EmcError("Faltan argumentos posicionales en .format()");
+      val = posArgs[idx++];
+    } else if (/^\d+$/.test(key)) {
+      const i = Number(key);
+      if (i >= posArgs.length) throw new EmcError(`Índice {${i}} fuera de rango en .format()`);
+      val = posArgs[i];
+    } else if (kwArgs && Object.prototype.hasOwnProperty.call(kwArgs, key)) {
+      val = kwArgs[key];
+    } else {
+      throw new EmcError(`Clave '{${key}}' no encontrada en .format()`);
+    }
+    let s = formatValue(val, false);
+    if (spec && spec.startsWith("<")) {
+      const w = parseInt(spec.slice(1), 10);
+      if (!Number.isNaN(w)) s = s.padEnd(w, " ");
+    }
+    return s;
+  });
+}
+
+function createNativeBridges(fsApi) {
+  let _seed = null;
+  const _rand = () => {
+    if (_seed === null) return Math.random();
+    _seed = (_seed * 1664525 + 1013904223) >>> 0;
+    return _seed / 4294967296;
+  };
+  return {
+    // Matemática float/trascendente
+    __abs: x => Math.abs(Number(x)),
+    __floor: x => Math.floor(Number(x)),
+    __ceil: x => Math.ceil(Number(x)),
+    __round: (x, d = 0) => { const f = 10 ** Number(d); return Math.round(Number(x) * f) / f; },
+    __trunc: x => Math.trunc(Number(x)),
+    __sqrt: x => Math.sqrt(Number(x)),
+    __cbrt: x => Math.cbrt(Number(x)),
+    __pow: (x, y) => Math.pow(Number(x), Number(y)),
+    __exp: x => Math.exp(Number(x)),
+    __log: x => Math.log(Number(x)),
+    __log10: x => Math.log10(Number(x)),
+    __sin: x => Math.sin(Number(x)),
+    __cos: x => Math.cos(Number(x)),
+    __tan: x => Math.tan(Number(x)),
+    __asin: x => Math.asin(Number(x)),
+    __acos: x => Math.acos(Number(x)),
+    __atan: x => Math.atan(Number(x)),
+    __atan2: (y, x) => Math.atan2(Number(y), Number(x)),
+    // Texto Unicode
+    __str_upper: s => String(s).toUpperCase(),
+    __str_lower: s => String(s).toLowerCase(),
+    __ord: c => String(c).codePointAt(0),
+    __chr: n => String.fromCodePoint(Number(n)),
+    // Reloj / timer / zona horaria
+    __epoch_ms: () => Date.now(),
+    __perf_ms: () => performance.now(),
+    __tz_offset_min: () => new Date().getTimezoneOffset(),
+    __sleep: ms => new Promise(r => setTimeout(r, Math.max(0, Number(ms)))),
+    // JSON
+    __json_parse: s => JSON.parse(String(s)),
+    __json_stringify: (v, indent = 0) => JSON.stringify(v, null, Number(indent) || 0),
+    // Random
+    __rand: () => _rand(),
+    __seed_rand: s => { _seed = s === null ? null : (Number(s) >>> 0); return true; },
+    // HTTP / URL
+    __url_encode: s => encodeURIComponent(String(s)),
+    __url_decode: s => decodeURIComponent(String(s)),
+    __http_fetch: async (url, opts = {}) => {
+      try {
+        const res = await fetch(String(url), opts || {});
+        const text = await res.text();
+        const headers = {};
+        res.headers.forEach((v, k) => { headers[k] = v; });
+        return { status: res.status, ok: res.ok, text, headers };
+      } catch (e) {
+        return { status: 0, ok: false, text: e.message || String(e), headers: {} };
+      }
+    },
+    // Regex
+    __regex_test: (pat, s) => new RegExp(pat).test(String(s)),
+    __regex_match: (pat, s) => { const m = String(s).match(new RegExp(pat)); return m ? Array.from(m) : null; },
+    __regex_find_all: (pat, s) => Array.from(String(s).matchAll(new RegExp(pat, "g")), m => m[0]),
+    __regex_replace: (pat, repl, s) => String(s).replace(new RegExp(pat, "g"), String(repl)),
+    __regex_split: (pat, s) => String(s).split(new RegExp(pat)),
+    // FS / Sistema
+    __fs_exists: p => fsApi.exists(String(p)),
+    __fs_list: () => fsApi.list(),
+    __fs_remove: p => { fsApi.remove(String(p)); return true; },
+    __fs_size: p => fsApi.exists(String(p)) ? fsApi.read(String(p)).length : 0,
+    __sys_info: () => ({ platform: "EMC Studio v2 (Browser)", lang: "emc v2", std_count: Object.keys(STD_SOURCES).length })
+  };
+}
+
+/* ==========================================================================
+   5. LEXER & PARSER (with from..import, slicing obj[a:b], comprehensions)
+   ========================================================================== */
+
+const KEYWORDS = new Set([
+  "if", "elseif", "elif", "else", "repeat", "while", "for", "in", "not", "and", "or", "is",
+  "break", "continue", "fn", "return", "yield", "try", "catch", "finally", "throw",
+  "import", "from", "as", "class", "with", "pass", "true", "false", "null", "none", "self", "super"
+]);
+
+function tokenize(source) {
+  const tokens = []; let i = 0, line = 1; const len = source.length;
+  const peek = (o = 0) => source[i + o];
+  const adv = () => { const c = source[i++]; if (c === "\n") line++; return c; };
+  const push = (type, value, l = line) => tokens.push({ type, value, line: l });
+
+  while (i < len) {
+    const ch = peek();
+    if (ch === " " || ch === "\t" || ch === "\r") { adv(); continue; }
+    if (ch === "\n") { adv(); push("NEWLINE", "\n", line - 1); continue; }
+    if (ch === "/" && peek(1) === "/") { while (i < len && peek() !== "\n") adv(); continue; }
+    if (ch === "/" && peek(1) === "*") {
+      adv(); adv();
+      while (i < len && !(peek() === "*" && peek(1) === "/")) adv();
+      if (i < len) { adv(); adv(); } continue;
+    }
+    const startLine = line;
+    if (ch === '"' || ch === "'") {
+      const q = adv(); let str = "";
+      while (i < len && peek() !== q) {
+        if (peek() === "\\") {
+          adv(); const e = adv();
+          if (e === "n") str += "\n"; else if (e === "t") str += "\t"; else if (e === "r") str += "\r"; else str += e;
+        } else str += adv();
+      }
+      if (i >= len) throw new EmcError("Cadena sin cerrar", startLine);
+      adv(); push("STR", str, startLine); continue;
+    }
+    if (/[0-9]/.test(ch)) {
+      let num = "";
+      while (i < len && /[0-9]/.test(peek())) num += adv();
+      if (peek() === "." && /[0-9]/.test(peek(1))) { num += adv(); while (i < len && /[0-9]/.test(peek())) num += adv(); }
+      push("NUM", Number(num), startLine); continue;
+    }
+    if (/[a-zA-Z_]/.test(ch)) {
+      let id = "";
+      while (i < len && /[a-zA-Z0-9_]/.test(peek())) id += adv();
+      push(KEYWORDS.has(id) ? "KW" : "ID", id, startLine); continue;
+    }
+    if (source.slice(i, i + 3) === "~/=") { adv(); adv(); adv(); push("OP", "~/=", startLine); continue; }
+    const two = source.slice(i, i + 2);
+    if (["==", "!=", "<=", ">=", "&&", "||", "=>", "**", "+=", "-=", "*=", "/=", "%=", "~/"].includes(two)) {
+      adv(); adv(); push("OP", two, startLine); continue;
+    }
+    const single = adv();
+    if ("+-*/%=<>!.,:;()[]{}@".includes(single)) { push("OP", single, startLine); continue; }
+    throw new EmcError(`Carácter inesperado: '${single}'`, startLine);
+  }
+  push("EOF", null, line); return tokens;
+}
+
+function parse(tokens) {
+  let pos = 0;
+  const peek = (o = 0) => tokens[pos + o] || { type: "EOF", value: null, line: 0 };
+  const adv = () => tokens[pos++];
+  const is = (type, val) => peek().type === type && (val === undefined || peek().value === val);
+  const match = (type, val) => { if (is(type, val)) { adv(); return true; } return false; };
+  const expect = (type, val, msg) => {
+    if (is(type, val)) return adv();
+    const t = peek();
+    throw new EmcError(msg || `Se esperaba '${val || type}', llegó '${t.value ?? t.type}'`, t.line);
+  };
+  const skipNL = () => { while (match("NEWLINE") || match("OP", ";")) {} };
+
+  function parseProgram() { const body = []; skipNL(); while (!is("EOF")) { body.push(parseStmt()); skipNL(); } return { type: "Program", body }; }
+  function parseBlock() { expect("OP", "{"); const body = []; skipNL(); while (!is("OP", "}") && !is("EOF")) { body.push(parseStmt()); skipNL(); } expect("OP", "}"); return body; }
+  function parseParams() {
+    expect("OP", "("); const params = []; skipNL();
+    if (!is("OP", ")")) {
+      while (true) {
+        skipNL();
+        if (match("OP", "**")) params.push({ name: expect("ID").value, kind: "kwargs", defaultExpr: null });
+        else if (match("OP", "*")) params.push({ name: expect("ID").value, kind: "args", defaultExpr: null });
+        else { const name = expect("ID").value; const defaultExpr = match("OP", "=") ? parseExpr() : null; params.push({ name, kind: "pos", defaultExpr }); }
+        skipNL(); if (!match("OP", ",")) break; skipNL(); if (is("OP", ")")) break;
+      }
+    }
+    expect("OP", ")"); return params;
+  }
+  function bodyHasYield(stmts) {
+    const scan = n => {
+      if (!n || typeof n !== "object") return false;
+      if (n.type === "Yield") return true;
+      if (n.type === "FnDecl" || n.type === "FnExpr" || n.type === "ClassDecl") return false;
+      for (const k of Object.keys(n)) {
+        const v = n[k];
+        if (Array.isArray(v)) { for (const it of v) if (scan(it)) return true; }
+        else if (v && typeof v === "object" && v.type && scan(v)) return true;
+      }
+      return false;
+    };
+    return stmts.some(scan);
+  }
+  function parseStmt() {
+    const line = peek().line;
+    if (is("OP", "@")) {
+      const decs = []; while (match("OP", "@")) { decs.push(parseExpr()); skipNL(); }
+      if (is("KW", "fn")) { const fn = parseFnDecl(); fn.decorators = decs; return fn; }
+      if (is("KW", "class")) { const cls = parseClassDecl(); cls.decorators = decs; return cls; }
+      throw new EmcError("Un decorador '@' solo aplica a 'fn' o 'class'", line);
+    }
+    if (is("KW", "fn")) return parseFnDecl();
+    if (is("KW", "class")) return parseClassDecl();
+    if (is("KW", "if")) return parseIf();
+    if (is("KW", "while")) return parseWhile();
+    if (is("KW", "repeat")) return parseRepeat();
+    if (is("KW", "for")) return parseFor();
+    if (is("KW", "try")) return parseTry();
+    if (is("KW", "with")) return parseWith();
+    if (is("KW", "import")) return parseImport();
+    if (is("KW", "from")) return parseFromImport();
+    if (match("KW", "pass")) return { type: "Pass", line };
+    if (match("KW", "break")) return { type: "Break", line };
+    if (match("KW", "continue")) return { type: "Continue", line };
+    if (match("KW", "return")) return { type: "Return", value: (is("NEWLINE") || is("OP", "}") || is("OP", ";") || is("EOF")) ? null : parseExpr(), line };
+    if (match("KW", "yield")) return { type: "Yield", value: (is("NEWLINE") || is("OP", "}") || is("OP", ";") || is("EOF")) ? null : parseExpr(), line };
+    if (match("KW", "throw")) return { type: "Throw", value: parseExpr(), line };
+    const expr = parseExpr();
+    if (["=", "+=", "-=", "*=", "/=", "%=", "~/="].some(op => is("OP", op))) {
+      return { type: "Assign", target: expr, op: adv().value, value: parseExpr(), line };
+    }
+    return { type: "ExprStmt", expr, line };
+  }
+  function parseFnDecl() {
+    const line = expect("KW", "fn").line;
+    const name = expect("ID").value;
+    const params = parseParams(); skipNL();
+    const body = parseBlock();
+    return { type: "FnDecl", name, params, body, isGenerator: bodyHasYield(body), decorators: [], line };
+  }
+  function parseClassDecl() {
+    const line = expect("KW", "class").line;
+    const name = expect("ID").value;
+    let parent = null;
+    if (match("OP", "(")) { parent = expect("ID").value; expect("OP", ")"); }
+    skipNL(); expect("OP", "{");
+    const methods = []; skipNL();
+    while (!is("OP", "}") && !is("EOF")) {
+      const decs = []; while (match("OP", "@")) { decs.push(parseExpr()); skipNL(); }
+      const m = parseFnDecl(); m.decorators = decs; methods.push(m); skipNL();
+    }
+    expect("OP", "}");
+    return { type: "ClassDecl", name, parent, methods, decorators: [], line };
+  }
+  function parseIf() {
+    const line = expect("KW", "if").line;
+    const branches = [{ cond: parseExpr(), body: (skipNL(), parseBlock()) }];
+    skipNL();
+    while (match("KW", "elseif") || match("KW", "elif")) {
+      const c = parseExpr(); skipNL(); branches.push({ cond: c, body: parseBlock() }); skipNL();
+    }
+    let elseBody = null;
+    if (match("KW", "else")) { skipNL(); elseBody = parseBlock(); }
+    return { type: "If", branches, elseBody, line };
+  }
+  function parseWhile() { const line = expect("KW", "while").line; const cond = parseExpr(); skipNL(); return { type: "While", cond, body: parseBlock(), line }; }
+  function parseRepeat() { const line = expect("KW", "repeat").line; const count = parseExpr(); skipNL(); return { type: "Repeat", count, body: parseBlock(), line }; }
+  function parseFor() {
+    const line = expect("KW", "for").line;
+    const hp = match("OP", "(");
+    const targets = [expect("ID").value];
+    while (match("OP", ",")) targets.push(expect("ID").value);
+    expect("KW", "in");
+    const iter = parseExpr();
+    if (hp) expect("OP", ")");
+    skipNL();
+    return { type: "For", targets, iter, body: parseBlock(), line };
+  }
+  function parseTry() {
+    const line = expect("KW", "try").line; skipNL();
+    const tryBody = parseBlock(); skipNL();
+    let catchVar = null, catchBody = null, finallyBody = null;
+    if (match("KW", "catch")) {
+      if (match("OP", "(")) { catchVar = expect("ID").value; expect("OP", ")"); }
+      else if (is("ID")) catchVar = adv().value;
+      skipNL(); catchBody = parseBlock(); skipNL();
+    }
+    if (match("KW", "finally")) { skipNL(); finallyBody = parseBlock(); }
+    return { type: "Try", tryBody, catchVar, catchBody, finallyBody, line };
+  }
+  function parseWith() {
+    const line = expect("KW", "with").line;
+    const expr = parseExpr();
+    const asVar = match("KW", "as") ? expect("ID").value : null;
+    skipNL(); return { type: "With", expr, asVar, body: parseBlock(), line };
+  }
+  function parseImport() {
+    const line = expect("KW", "import").line;
+    const name = expect("ID").value;
+    const alias = match("KW", "as") ? expect("ID").value : name;
+    return { type: "Import", name, alias, line };
+  }
+  function parseFromImport() {
+    const line = expect("KW", "from").line;
+    const mod = expect("ID").value;
+    expect("KW", "import");
+    const names = [];
+    while (true) {
+      const n = expect("ID").value;
+      const al = match("KW", "as") ? expect("ID").value : n;
+      names.push({ name: n, alias: al });
+      if (!match("OP", ",")) break;
+    }
+    return { type: "FromImport", mod, names, line };
+  }
+
+  const parseExpr = () => parseTernary();
+  function parseTernary() {
+    const expr = parseOr();
+    if (match("KW", "if")) { const cond = parseOr(); expect("KW", "else"); return { type: "Ternary", cons: expr, cond, alt: parseTernary(), line: expr.line }; }
+    return expr;
+  }
+  function parseOr() { let l = parseAnd(); while (match("KW", "or") || match("OP", "||")) l = { type: "Binary", op: "or", left: l, right: parseAnd(), line: l.line }; return l; }
+  function parseAnd() { let l = parseNot(); while (match("KW", "and") || match("OP", "&&")) l = { type: "Binary", op: "and", left: l, right: parseNot(), line: l.line }; return l; }
+  function parseNot() { if (match("KW", "not") || match("OP", "!")) return { type: "Unary", op: "not", expr: parseNot(), line: peek().line }; return parseComp(); }
+  function parseComp() {
+    let l = parseAdd();
+    while (true) {
+      if (["==", "!=", "<", "<=", ">", ">="].some(op => is("OP", op))) l = { type: "Binary", op: adv().value, left: l, right: parseAdd(), line: l.line };
+      else if (match("KW", "is")) l = { type: "Binary", op: "==", left: l, right: parseAdd(), line: l.line };
+      else if (match("KW", "in")) l = { type: "Binary", op: "in", left: l, right: parseAdd(), line: l.line };
+      else if (is("KW", "not") && peek(1).type === "KW" && peek(1).value === "in") { adv(); adv(); l = { type: "Binary", op: "not in", left: l, right: parseAdd(), line: l.line }; }
+      else break;
+    }
+    return l;
+  }
+  function parseAdd() { let l = parseMul(); while (is("OP", "+") || is("OP", "-")) l = { type: "Binary", op: adv().value, left: l, right: parseMul(), line: l.line }; return l; }
+  function parseMul() { let l = parseUnary(); while (["*", "/", "%", "~/"].some(op => is("OP", op))) l = { type: "Binary", op: adv().value, left: l, right: parseUnary(), line: l.line }; return l; }
+  function parseUnary() { if (match("OP", "-")) return { type: "Unary", op: "-", expr: parseUnary(), line: peek().line }; if (match("OP", "+")) return parseUnary(); return parsePow(); }
+  function parsePow() { const l = parsePostfix(); if (match("OP", "**")) return { type: "Binary", op: "**", left: l, right: parseUnary(), line: l.line }; return l; }
+  function parsePostfix() {
+    let node = parsePrimary();
+    while (true) {
+      if (match("OP", ".")) {
+        const propTok = peek();
+        if (propTok.type === "ID" || (propTok.type === "KW" && propTok.value === "new")) { adv(); node = { type: "Member", object: node, prop: propTok.value, line: node.line }; }
+        else throw new EmcError("Se esperaba un nombre de propiedad", propTok.line);
+      } else if (match("OP", "[")) {
+        let start = null, end = null;
+        if (match("OP", ":")) {
+          if (!is("OP", "]")) end = parseExpr();
+          expect("OP", "]");
+          node = { type: "Slice", object: node, start: null, end, line: node.line };
+        } else {
+          start = parseExpr();
+          if (match("OP", ":")) {
+            if (!is("OP", "]")) end = parseExpr();
+            expect("OP", "]");
+            node = { type: "Slice", object: node, start, end, line: node.line };
+          } else {
+            expect("OP", "]");
+            node = { type: "Index", object: node, index: start, line: node.line };
+          }
+        }
+      } else if (match("OP", "(")) {
+        const args = []; skipNL();
+        if (!is("OP", ")")) {
+          while (true) {
+            skipNL();
+            if (match("OP", "**")) args.push({ kind: "kwargs_unpack", expr: parseExpr() });
+            else if (match("OP", "*")) args.push({ kind: "args_unpack", expr: parseExpr() });
+            else if (is("ID") && peek(1).type === "OP" && peek(1).value === "=") { const name = adv().value; adv(); args.push({ kind: "kw", name, expr: parseExpr() }); }
+            else args.push({ kind: "pos", expr: parseExpr() });
+            skipNL(); if (!match("OP", ",")) break; skipNL(); if (is("OP", ")")) break;
+          }
+        }
+        expect("OP", ")");
+        node = { type: "Call", callee: node, args, line: node.line };
+      } else break;
+    }
+    return node;
+  }
+  function parseCompClause() {
+    expect("KW", "for");
+    const targets = [expect("ID").value];
+    while (match("OP", ",")) targets.push(expect("ID").value);
+    expect("KW", "in");
+    const iter = parseOr();
+    const filter = match("KW", "if") ? parseOr() : null;
+    return { targets, iter, filter };
+  }
+  function parsePrimary() {
+    const t = peek();
+    if (t.type === "NUM" || t.type === "STR") { adv(); return { type: "Literal", value: t.value, line: t.line }; }
+    if (t.type === "KW" && t.value === "true") { adv(); return { type: "Literal", value: true, line: t.line }; }
+    if (t.type === "KW" && t.value === "false") { adv(); return { type: "Literal", value: false, line: t.line }; }
+    if (t.type === "KW" && (t.value === "null" || t.value === "none")) { adv(); return { type: "Literal", value: null, line: t.line }; }
+    if (t.type === "KW" && t.value === "self") { adv(); return { type: "Ident", name: "self", line: t.line }; }
+    if (t.type === "KW" && t.value === "super") { adv(); return { type: "Super", line: t.line }; }
+    if (t.type === "ID") {
+      if (peek(1).type === "OP" && peek(1).value === "=>") {
+        const name = adv().value; adv();
+        return { type: "FnExpr", params: [{ name, kind: "pos", defaultExpr: null }], body: [{ type: "Return", value: parseExpr(), line: t.line }], isGenerator: false, line: t.line };
+      }
+      adv(); return { type: "Ident", name: t.value, line: t.line };
+    }
+    if (match("KW", "fn")) { const params = parseParams(); skipNL(); const body = parseBlock(); return { type: "FnExpr", params, body, isGenerator: bodyHasYield(body), line: t.line }; }
+    if (is("OP", "(")) {
+      const save = pos;
+      try {
+        const params = parseParams();
+        if (match("OP", "=>")) return { type: "FnExpr", params, body: [{ type: "Return", value: parseExpr(), line: t.line }], isGenerator: false, line: t.line };
+      } catch (_) {}
+      pos = save; adv(); skipNL(); const expr = parseExpr(); skipNL(); expect("OP", ")"); return expr;
+    }
+    if (match("OP", "[")) {
+      skipNL(); if (match("OP", "]")) return { type: "List", items: [], line: t.line };
+      const first = parseExpr(); skipNL();
+      if (is("KW", "for")) { const clause = parseCompClause(); skipNL(); expect("OP", "]"); return { type: "ListComp", expr: first, clause, line: t.line }; }
+      const items = [first];
+      while (match("OP", ",")) { skipNL(); if (is("OP", "]")) break; items.push(parseExpr()); skipNL(); }
+      expect("OP", "]"); return { type: "List", items, line: t.line };
+    }
+    if (match("OP", "{")) {
+      skipNL(); if (match("OP", "}")) return { type: "Dict", entries: [], line: t.line };
+      const first = parseExpr(); skipNL();
+      if (match("OP", ":")) {
+        skipNL(); const val = parseExpr(); skipNL();
+        if (is("KW", "for")) { const clause = parseCompClause(); skipNL(); expect("OP", "}"); return { type: "DictComp", keyExpr: first, valExpr: val, clause, line: t.line }; }
+        const entries = [[first, val]];
+        while (match("OP", ",")) { skipNL(); if (is("OP", "}")) break; const k = parseExpr(); skipNL(); expect("OP", ":"); skipNL(); entries.push([k, parseExpr()]); skipNL(); }
+        expect("OP", "}"); return { type: "Dict", entries, line: t.line };
+      }
+      if (is("KW", "for")) { const clause = parseCompClause(); skipNL(); expect("OP", "}"); return { type: "SetComp", expr: first, clause, line: t.line }; }
+      const items = [first];
+      while (match("OP", ",")) { skipNL(); if (is("OP", "}")) break; items.push(parseExpr()); skipNL(); }
+      expect("OP", "}"); return { type: "SetLiteral", items, line: t.line };
+    }
+    throw new EmcError(`Expresión inesperada: '${t.value ?? t.type}'`, t.line);
+  }
+  return parseProgram();
+}
+
+/* ==========================================================================
+   6. INTERPRETER (Loads & executes real .emc files from std/!)
+   ========================================================================== */
+
+class Interpreter {
+  constructor(io, fsApi, stdFsApi) {
+    this.io = io; this.fs = fsApi; this.stdFs = stdFsApi;
+    this.aborted = false; this.steps = 0; this.maxSteps = 400000;
+    this.globalEnv = new Env();
+    this.moduleCache = new Map();
+    this.loadingModules = new Set();
+    this._installBridgesAndBuiltins();
+  }
+  tick() {
+    if (this.aborted) throw new EmcAbort();
+    if (++this.steps > this.maxSteps) throw new EmcError("Límite de pasos alcanzado (posible bucle infinito).");
+  }
+  _installBridgesAndBuiltins() {
+    const g = this.globalEnv;
+    const bridges = createNativeBridges(this.fs);
+    for (const [k, v] of Object.entries(bridges)) g.define(k, v);
+
+    const printFn = (...args) => { this.io.print(args.map(a => formatValue(a, false)).join(" "), "stdout"); return null; };
+    g.define("write", printFn); g.define("print", printFn);
+    g.define("input", async (p = "") => await this.io.input(formatValue(p, false)));
+    g.define("num", x => { const n = Number(x); if (Number.isNaN(n)) throw new EmcError(`No se puede convertir '${x}' a num`); return n; });
+    g.define("int", x => { const n = parseInt(x, 10); if (Number.isNaN(n)) throw new EmcError(`No se puede convertir '${x}' a int`); return n; });
+    g.define("float", x => { const n = parseFloat(x); if (Number.isNaN(n)) throw new EmcError(`No se puede convertir '${x}' a float`); return n; });
+    g.define("str", x => formatValue(x, false));
+    g.define("bool", x => isTruthy(x));
+    g.define("list", async it => it === undefined ? [] : [...await toIterableAsync(it)]);
+    g.define("dict", (d = {}) => Object.assign({}, d));
+    g.define("set", async (it = null) => new EmcSet(it === null ? [] : await toIterableAsync(it)));
+    g.define("type", x => emcType(x));
+    g.define("repr", x => formatValue(x, true));
+    g.define("len", x => {
+      if (typeof x === "string" || Array.isArray(x)) return x.length;
+      if (x instanceof EmcSet) return x.size;
+      if (x && typeof x === "object") return Object.keys(x).length;
+      throw new EmcError(`len() no soporta ${emcType(x)}`);
+    });
+    g.define("range", (...args) => {
+      let s = 0, e = 0, st = 1;
+      if (args.length === 1) e = args[0]; else if (args.length === 2) [s, e] = args; else [s, e, st] = args;
+      if (st === 0) throw new EmcError("range() step no puede ser 0");
+      const out = [];
+      if (st > 0) for (let i = s; i < e; i += st) out.push(i);
+      else for (let i = s; i > e; i += st) out.push(i);
+      return out;
+    });
+    g.define("open", (p, m = "r") => new EmcFile(String(p), String(m), this.fs));
+    g.define("keys", d => Object.keys(d || {}));
+    g.define("values", d => Object.values(d || {}));
+    g.define("items", d => Object.entries(d || {}));
+    g.define("has", (d, k) => d instanceof EmcSet ? d.has(k) : (Array.isArray(d) ? d.includes(k) : Object.prototype.hasOwnProperty.call(d || {}, k)));
+    g.define("push", (l, x) => { l.push(x); return l; });
+    g.define("pop", l => l.pop() ?? null);
+    g.define("insert", (l, i, x) => { l.splice(i, 0, x); return l; });
+    g.define("remove", (l, x) => { const idx = l.indexOf(x); if (idx !== -1) l.splice(idx, 1); return l; });
+    g.define("slice", (o, a, b) => o.slice(a, b));
+    g.define("join", (l, s = "") => toIterableArray(l).join(s));
+    g.define("split", (s, sep = " ") => String(s).split(sep));
+    g.define("abs", x => Math.abs(Number(x)));
+    g.define("round", (x, d = 0) => { const f = 10 ** d; return Math.round(Number(x) * f) / f; });
+    g.define("min", async (...args) => Math.min(...(args.length === 1 && Array.isArray(args[0]) ? args[0] : args)));
+    g.define("max", async (...args) => Math.max(...(args.length === 1 && Array.isArray(args[0]) ? args[0] : args)));
+    g.define("sum", async it => (await toIterableAsync(it)).reduce((a, b) => a + Number(b), 0));
+    g.define("all", async it => (await toIterableAsync(it)).every(isTruthy));
+    g.define("any", async it => (await toIterableAsync(it)).some(isTruthy));
+    g.define("ord", c => String(c).codePointAt(0));
+    g.define("chr", n => String.fromCodePoint(Number(n)));
+    g.define("zip", async (...its) => {
+      const ls = []; for (const it of its) ls.push(await toIterableAsync(it));
+      if (!ls.length) return [];
+      const m = Math.min(...ls.map(l => l.length));
+      return Array.from({ length: m }, (_, i) => ls.map(l => l[i]));
+    });
+    g.define("enumerate", async (it, start = 0) => (await toIterableAsync(it)).map((v, i) => [start + i, v]));
+    g.define("reversed", async it => typeof it === "string" ? Array.from(it).reverse().join("") : [...await toIterableAsync(it)].reverse());
+    g.define("sorted", async (it, reverse = false, key = null, _kw = null) => {
+      if (_kw) { if ("reverse" in _kw) reverse = _kw.reverse; if ("key" in _kw) key = _kw.key; }
+      const arr = [...await toIterableAsync(it)];
+      const keyed = [];
+      for (const item of arr) keyed.push({ item, k: key ? await this.callValue(key, [item], {}) : item });
+      keyed.sort((a, b) => a.k < b.k ? (reverse ? 1 : -1) : a.k > b.k ? (reverse ? -1 : 1) : 0);
+      return keyed.map(x => x.item);
+    });
+    g.define("next", async (gObj, def = undefined) => {
+      if (!(gObj instanceof EmcGenerator)) throw new EmcError("next() espera un generador");
+      return await gObj.next(def !== undefined, def);
+    });
+    g.define("iter", async x => x instanceof EmcGenerator ? x : await toIterableAsync(x));
+    g.define("isinstance", (o, c) => (o instanceof EmcInstance && c instanceof EmcClass) ? (() => { let k = o.klass; while (k) { if (k === c) return true; k = k.parent; } return false; })() : emcType(o) === c);
+    g.define("hasattr", (o, n) => o instanceof EmcInstance ? (n in o.fields || !!o.klass.findMethod(n)) : (o != null && n in o));
+    g.define("getattr", (o, n, d = null) => o instanceof EmcInstance ? (n in o.fields ? o.fields[n] : d) : (o && n in o ? o[n] : d));
+    g.define("setattr", (o, n, v) => { if (o instanceof EmcInstance) o.fields[n] = v; else o[n] = v; return v; });
+    g.define("Counter", async (it = null) => {
+      const col = await this.loadModule("collections", 0);
+      return await this.callValue(col.Counter, it === null ? [] : [it], {});
+    });
+  }
+
+  async run(source) { return await this.execBlock(parse(tokenize(source)).body, this.globalEnv); }
+  async execBlock(stmts, env) { let last = null; for (const s of stmts) last = await this.execStmt(s, env); return last; }
+
+  async loadModule(name, line) {
+    if (this.moduleCache.has(name)) return this.moduleCache.get(name);
+    if (this.loadingModules.has(name)) throw new EmcError(`Dependencia circular detectada: '${name}'`, line);
+    const userName = name.endsWith(".emc") ? name : `${name}.emc`;
+    const stdName = `std/${userName}`;
+    let source = null;
+    if (this.fs.exists(userName)) source = this.fs.read(userName);
+    else if (this.stdFs.exists(stdName)) source = this.stdFs.read(stdName);
+    else throw new EmcError(`Módulo no encontrado: '${name}' (buscado en '${userName}' y '${stdName}')`, line);
+
+    this.loadingModules.add(name);
+    try {
+      const modEnv = new Env(this.globalEnv);
+      await this.execBlock(parse(tokenize(source)).body, modEnv);
+      this.moduleCache.set(name, modEnv.vars);
+      return modEnv.vars;
+    } finally {
+      this.loadingModules.delete(name);
+    }
+  }
+
+  async execStmt(node, env) {
+    this.tick();
+    switch (node.type) {
+      case "Pass": return null;
+      case "ExprStmt": return await this.evalExpr(node.expr, env);
+      case "Assign": {
+        const val = await this.evalExpr(node.value, env);
+        const apply = old => {
+          if (node.op === "=") return val;
+          if (node.op === "+=") return (Array.isArray(old) && Array.isArray(val)) ? old.concat(val) : (typeof old === "string" || typeof val === "string") ? String(old) + String(val) : old + val;
+          if (node.op === "-=") return old - val;
+          if (node.op === "*=") return old * val;
+          if (node.op === "/=") { if (val === 0) throw new EmcError("División entre cero", node.line); return old / val; }
+          if (node.op === "%=") return old % val;
+          if (node.op === "~/=") { if (val === 0) throw new EmcError("División entre cero", node.line); return Math.floor(old / val); }
+          return val;
+        };
+        if (node.target.type === "Ident") {
+          const next = node.op === "=" ? val : apply(env.get(node.target.name, node.line));
+          env.set(node.target.name, next); return next;
+        }
+        if (node.target.type === "Index") {
+          const o = await this.evalExpr(node.target.object, env), idx = await this.evalExpr(node.target.index, env);
+          return (o[idx] = node.op === "=" ? val : apply(o[idx]));
+        }
+        if (node.target.type === "Member") {
+          const o = await this.evalExpr(node.target.object, env);
+          const st = o instanceof EmcInstance ? o.fields : o;
+          return (st[node.target.prop] = node.op === "=" ? val : apply(st[node.target.prop]));
+        }
+        throw new EmcError("Destino de asignación inválido", node.line);
+      }
+      case "If":
+        for (const br of node.branches) if (isTruthy(await this.evalExpr(br.cond, env))) return await this.execBlock(br.body, env);
+        return node.elseBody ? await this.execBlock(node.elseBody, env) : null;
+      case "While":
+        while (isTruthy(await this.evalExpr(node.cond, env))) {
+          this.tick();
+          try { await this.execBlock(node.body, env); } catch (e) { if (e instanceof EmcBreak) break; if (e instanceof EmcContinue) continue; throw e; }
+        }
+        return null;
+      case "Repeat": {
+        const n = Math.floor(Number(await this.evalExpr(node.count, env)));
+        for (let i = 0; i < n; i++) {
+          this.tick();
+          try { await this.execBlock(node.body, env); } catch (e) { if (e instanceof EmcBreak) break; if (e instanceof EmcContinue) continue; throw e; }
+        }
+        return null;
+      }
+      case "For": {
+        const items = await toIterableAsync(await this.evalExpr(node.iter, env));
+        for (const item of items) {
+          this.tick();
+          if (node.targets.length === 1) env.define(node.targets[0], item);
+          else { const a = toIterableArray(item); node.targets.forEach((t, i) => env.define(t, a[i] ?? null)); }
+          try { await this.execBlock(node.body, env); } catch (e) { if (e instanceof EmcBreak) break; if (e instanceof EmcContinue) continue; throw e; }
+        }
+        return null;
+      }
+      case "Break": throw new EmcBreak();
+      case "Continue": throw new EmcContinue();
+      case "Return": throw new EmcReturn(node.value ? await this.evalExpr(node.value, env) : null);
+      case "Throw": throw new EmcError(formatValue(await this.evalExpr(node.value, env), false), node.line);
+      case "Try":
+        try { await this.execBlock(node.tryBody, env); }
+        catch (e) {
+          if (e instanceof EmcReturn || e instanceof EmcBreak || e instanceof EmcContinue || e instanceof EmcAbort) throw e;
+          if (node.catchBody) { const ce = new Env(env); if (node.catchVar) ce.define(node.catchVar, e.message || String(e)); await this.execBlock(node.catchBody, ce); }
+          else throw e;
+        } finally { if (node.finallyBody) await this.execBlock(node.finallyBody, env); }
+        return null;
+      case "With": {
+        const ctx = await this.evalExpr(node.expr, env);
+        let bound = ctx;
+        if (ctx instanceof EmcInstance) {
+          const en = ctx.klass.findMethod("enter") || ctx.klass.findMethod("__enter__");
+          if (en) bound = await this.callMethod(ctx, en, [], {});
+        }
+        if (node.asVar) env.define(node.asVar, bound);
+        let err = null;
+        try { await this.execBlock(node.body, env); } catch (e) { err = e; throw e; }
+        finally {
+          if (ctx instanceof EmcFile) ctx.close();
+          else if (ctx instanceof EmcInstance) {
+            const ex = ctx.klass.findMethod("exit") || ctx.klass.findMethod("__exit__");
+            if (ex) await this.callMethod(ctx, ex, [err ? (err.message || String(err)) : null], {});
+          }
+        }
+        return null;
+      }
+      case "FnDecl": {
+        let fn = new EmcFunction(node.name, node.params, node.body, env, node.isGenerator);
+        for (let i = node.decorators.length - 1; i >= 0; i--) fn = await this.callValue(await this.evalExpr(node.decorators[i], env), [fn], {});
+        env.define(node.name, fn); return fn;
+      }
+      case "ClassDecl": {
+        const parent = node.parent ? env.get(node.parent, node.line) : null;
+        const methods = new Map();
+        for (const m of node.methods) {
+          let mf = new EmcFunction(m.name, m.params, m.body, env, m.isGenerator);
+          for (let i = m.decorators.length - 1; i >= 0; i--) mf = await this.callValue(await this.evalExpr(m.decorators[i], env), [mf], {});
+          methods.set(m.name, mf);
+        }
+        let cls = new EmcClass(node.name, parent, methods);
+        for (let i = node.decorators.length - 1; i >= 0; i--) cls = await this.callValue(await this.evalExpr(node.decorators[i], env), [cls], {});
+        env.define(node.name, cls); return cls;
+      }
+      case "Import": { const mod = await this.loadModule(node.name, node.line); env.define(node.alias, mod); return mod; }
+      case "FromImport": {
+        const mod = await this.loadModule(node.mod, node.line);
+        for (const item of node.names) {
+          if (!(item.name in mod)) throw new EmcError(`'${item.name}' no existe en módulo '${node.mod}'`, node.line);
+          env.define(item.alias, mod[item.name]);
+        }
+        return null;
+      }
+    }
+    throw new EmcError(`Sentencia no soportada: ${node.type}`, node.line);
+  }
+
+  async evalExpr(node, env) {
+    this.tick();
+    switch (node.type) {
+      case "Literal": return node.value;
+      case "Ident": return env.get(node.name, node.line);
+      case "Super": throw new EmcError("'super' debe usarse como super.new(...) o super.metodo(...)", node.line);
+      case "FnExpr": return new EmcFunction("<lambda>", node.params, node.body, env, node.isGenerator, true);
+      case "List": { const o = []; for (const it of node.items) o.push(await this.evalExpr(it, env)); return o; }
+      case "SetLiteral": { const o = []; for (const it of node.items) o.push(await this.evalExpr(it, env)); return new EmcSet(o); }
+      case "Dict": { const o = {}; for (const [k, v] of node.entries) o[String(await this.evalExpr(k, env))] = await this.evalExpr(v, env); return o; }
+      case "ListComp": {
+        const o = [];
+        for (const it of await toIterableAsync(await this.evalExpr(node.clause.iter, env))) {
+          const ce = new Env(env);
+          if (node.clause.targets.length === 1) ce.define(node.clause.targets[0], it);
+          else { const a = toIterableArray(it); node.clause.targets.forEach((t, i) => ce.define(t, a[i] ?? null)); }
+          if (node.clause.filter && !isTruthy(await this.evalExpr(node.clause.filter, ce))) continue;
+          o.push(await this.evalExpr(node.expr, ce));
+        }
+        return o;
+      }
+      case "SetComp": {
+        const o = new EmcSet();
+        for (const it of await toIterableAsync(await this.evalExpr(node.clause.iter, env))) {
+          const ce = new Env(env);
+          if (node.clause.targets.length === 1) ce.define(node.clause.targets[0], it);
+          else { const a = toIterableArray(it); node.clause.targets.forEach((t, i) => ce.define(t, a[i] ?? null)); }
+          if (node.clause.filter && !isTruthy(await this.evalExpr(node.clause.filter, ce))) continue;
+          o.add(await this.evalExpr(node.expr, ce));
+        }
+        return o;
+      }
+      case "DictComp": {
+        const o = {};
+        for (const it of await toIterableAsync(await this.evalExpr(node.clause.iter, env))) {
+          const ce = new Env(env);
+          if (node.clause.targets.length === 1) ce.define(node.clause.targets[0], it);
+          else { const a = toIterableArray(it); node.clause.targets.forEach((t, i) => ce.define(t, a[i] ?? null)); }
+          if (node.clause.filter && !isTruthy(await this.evalExpr(node.clause.filter, ce))) continue;
+          o[String(await this.evalExpr(node.keyExpr, ce))] = await this.evalExpr(node.valExpr, ce);
+        }
+        return o;
+      }
+      case "Ternary": return isTruthy(await this.evalExpr(node.cond, env)) ? await this.evalExpr(node.cons, env) : await this.evalExpr(node.alt, env);
+      case "Unary": { const v = await this.evalExpr(node.expr, env); return node.op === "-" ? -Number(v) : !isTruthy(v); }
+      case "Binary": {
+        if (node.op === "and") { const l = await this.evalExpr(node.left, env); return isTruthy(l) ? await this.evalExpr(node.right, env) : l; }
+        if (node.op === "or") { const l = await this.evalExpr(node.left, env); return isTruthy(l) ? l : await this.evalExpr(node.right, env); }
+        const l = await this.evalExpr(node.left, env), r = await this.evalExpr(node.right, env);
+        switch (node.op) {
+          case "+":
+            if (Array.isArray(l) && Array.isArray(r)) return l.concat(r);
+            return (typeof l === "string" || typeof r === "string") ? String(l) + String(r) : Number(l) + Number(r);
+          case "-": return Number(l) - Number(r);
+          case "*": return typeof l === "string" ? l.repeat(Math.max(0, r)) : typeof r === "string" ? r.repeat(Math.max(0, l)) : Number(l) * Number(r);
+          case "/": if (r === 0) return Number(l) / 0; return Number(l) / Number(r);
+          case "~/": if (r === 0) throw new EmcError("División entre cero", node.line); return Math.floor(Number(l) / Number(r));
+          case "%": return Number(l) % Number(r);
+          case "**": return Number(l) ** Number(r);
+          case "==": return this._eq(l, r);
+          case "!=": return !this._eq(l, r);
+          case "<": return l < r; case "<=": return l <= r; case ">": return l > r; case ">=": return l >= r;
+          case "in": return this._contains(r, l); case "not in": return !this._contains(r, l);
+        }
+        break;
+      }
+      case "Slice": {
+        const o = await this.evalExpr(node.object, env);
+        const s = node.start === null ? 0 : await this.evalExpr(node.start, env);
+        const e = node.end === null ? undefined : await this.evalExpr(node.end, env);
+        if (Array.isArray(o) || typeof o === "string") return o.slice(s, e);
+        throw new EmcError(`No se puede hacer slicing en ${emcType(o)}`, node.line);
+      }
+      case "Index": {
+        const o = await this.evalExpr(node.object, env), idx = await this.evalExpr(node.index, env);
+        if (Array.isArray(o) || typeof o === "string") return o[idx < 0 ? o.length + idx : idx] ?? null;
+        if (o && typeof o === "object") return Object.prototype.hasOwnProperty.call(o, idx) ? o[idx] : null;
+        throw new EmcError(`No se puede indexar ${emcType(o)}`, node.line);
+      }
+      case "Member": return this._getMember(await this.evalExpr(node.object, env), node.prop, node.line);
+      case "Call": {
+        const pos = [], kw = {};
+        for (const a of node.args) {
+          if (a.kind === "pos") pos.push(await this.evalExpr(a.expr, env));
+          else if (a.kind === "kw") kw[a.name] = await this.evalExpr(a.expr, env);
+          else if (a.kind === "args_unpack") pos.push(...await toIterableAsync(await this.evalExpr(a.expr, env)));
+          else if (a.kind === "kwargs_unpack") Object.assign(kw, await this.evalExpr(a.expr, env));
+        }
+        if (node.callee.type === "Member" && node.callee.object.type === "Super") {
+          const selfInst = env.get("self", node.line), pCls = env.get("__super__", node.line);
+          if (!pCls) throw new EmcError("Sin clase padre", node.line);
+          const m = pCls.findMethod(node.callee.prop);
+          if (!m) throw new EmcError(`Método '${node.callee.prop}' no existe en la clase padre`, node.line);
+          return await this.callMethod(selfInst, m, pos, kw);
+        }
+        if (node.callee.type === "Member") {
+          const o = await this.evalExpr(node.callee.object, env);
+          if (typeof o === "string" && node.callee.prop === "format") return formatString(o, pos, kw);
+          return await this.callValue(this._getMember(o, node.callee.prop, node.line), pos, kw);
+        }
+        return await this.callValue(await this.evalExpr(node.callee, env), pos, kw);
+      }
+    }
+    throw new EmcError(`Nodo desconocido: ${node.type}`, node.line);
+  }
+
+  _eq(a, b) {
+    if (a === b) return true;
+    if (Array.isArray(a) && Array.isArray(b)) {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) if (!this._eq(a[i], b[i])) return false;
+      return true;
+    }
+    return false;
+  }
+
+  _contains(c, x) {
+    if (c instanceof EmcSet) return c.has(x);
+    if (typeof c === "string") return c.includes(String(x));
+    if (Array.isArray(c)) return c.some(it => this._eq(it, x));
+    if (c && typeof c === "object") return Object.prototype.hasOwnProperty.call(c, String(x));
+    return false;
+  }
+
+  _getMember(o, p, line) {
+    if (o == null) throw new EmcError(`No se puede acceder a '.${p}' de null`, line);
+    if (o instanceof EmcInstance) {
+      if (Object.prototype.hasOwnProperty.call(o.fields, p)) return o.fields[p];
+      const m = o.klass.findMethod(p);
+      if (m) return async (...args) => await this.callMethod(o, m, args, {});
+      throw new EmcError(`'${o.klass.name}' no tiene '${p}'`, line);
+    }
+    if (o instanceof EmcSet) {
+      const m = { size: o.size, add: x => o.add(x), remove: x => o.remove(x), has: x => o.has(x), clear: () => o.clear(), to_list: () => o.toList(), union: x => o.union(x), intersection: x => o.intersection(x), difference: x => o.difference(x) };
+      if (p in m) return m[p];
+    }
+    if (o instanceof EmcFile) {
+      const m = { name: o.name, closed: o.closed, read: () => o.read(), readlines: () => o.readlines(), write: s => o.write(s), writeline: s => o.writeline(s), close: () => o.close() };
+      if (p in m) return m[p];
+    }
+    if (o instanceof EmcGenerator && p === "next") return async (d = undefined) => await o.next(d !== undefined, d);
+    if (typeof o === "string") {
+      const m = {
+        upper: () => o.toUpperCase(), lower: () => o.toLowerCase(), trim: () => o.trim(),
+        split: (sep = " ") => o.split(sep), join: arr => toIterableArray(arr).join(o),
+        replace: (a, b) => o.split(a).join(b), starts_with: s => o.startsWith(s),
+        ends_with: s => o.endsWith(s), contains: s => o.includes(s), find: s => o.indexOf(s),
+        format: (...args) => formatString(o, args, {})
+      };
+      if (p in m) return m[p];
+    }
+    if (Array.isArray(o)) {
+      const m = {
+        push: x => { o.push(x); return o; }, pop: () => o.pop() ?? null,
+        len: () => o.length, length: o.length,
+        contains: x => o.some(it => this._eq(it, x)), index: x => o.findIndex(it => this._eq(it, x)),
+        reverse: () => { o.reverse(); return o; }, copy: () => o.slice(),
+        clear: () => { o.length = 0; return o; }, extend: it => { o.push(...toIterableArray(it)); return o; },
+        insert: (i, x) => { o.splice(i, 0, x); return o; }, remove: x => { const i = o.findIndex(it => this._eq(it, x)); if (i !== -1) o.splice(i, 1); return o; }
+      };
+      if (p in m) return m[p];
+    }
+    if (typeof o === "object" && p in o) return o[p];
+    throw new EmcError(`Propiedad '${p}' no existe en ${emcType(o)}`, line);
+  }
+
+  async callValue(fn, pos, kw) {
+    if (fn instanceof EmcClass) {
+      const inst = new EmcInstance(fn), init = fn.findMethod("new");
+      if (init) await this.callMethod(inst, init, pos, kw);
+      return inst;
+    }
+    if (fn instanceof EmcFunction) return await this._invoke(fn, pos, kw, null);
+    if (typeof fn === "function") return (kw && Object.keys(kw).length) ? await fn(...pos, kw) : await fn(...pos);
+    throw new EmcError(`No se puede invocar ${emcType(fn)}`);
+  }
+  async callMethod(inst, m, pos, kw) { return await this._invoke(m, pos, kw, inst); }
+  async _invoke(fn, pos, kw, selfInst) {
+    const local = new Env(fn.closure);
+    if (selfInst) { local.define("self", selfInst); local.define("__super__", selfInst.klass.parent); }
+    const used = new Set(); let idx = 0;
+    for (const p of fn.params) {
+      if (p.kind === "args") { local.define(p.name, pos.slice(idx)); idx = pos.length; }
+      else if (p.kind === "kwargs") { const d = {}; for (const [k, v] of Object.entries(kw || {})) if (!used.has(k)) d[k] = v; local.define(p.name, d); }
+      else if (kw && Object.prototype.hasOwnProperty.call(kw, p.name)) { local.define(p.name, kw[p.name]); used.add(p.name); }
+      else if (idx < pos.length) local.define(p.name, pos[idx++]);
+      else if (p.defaultExpr) local.define(p.name, await this.evalExpr(p.defaultExpr, fn.closure));
+      else throw new EmcError(`Falta argumento '${p.name}' en '${fn.name}()'`);
+    }
+    if (fn.isGenerator) {
+      const self = this;
+      async function* gen() { for (const s of fn.body) yield* self._execGen(s, local); }
+      return new EmcGenerator(gen(), fn.name);
+    }
+    try { await this.execBlock(fn.body, local); return null; }
+    catch (e) { if (e instanceof EmcReturn) return e.value; throw e; }
+  }
+  async* _execGen(node, env) {
+    this.tick();
+    if (node.type === "Yield") { yield node.value ? await this.evalExpr(node.value, env) : null; return; }
+    if (node.type === "Repeat") {
+      const n = Math.floor(Number(await this.evalExpr(node.count, env)));
+      for (let i = 0; i < n; i++) { this.tick(); for (const s of node.body) yield* this._execGen(s, env); }
+      return;
+    }
+    if (node.type === "While") {
+      while (isTruthy(await this.evalExpr(node.cond, env))) { this.tick(); for (const s of node.body) yield* this._execGen(s, env); }
+      return;
+    }
+    if (node.type === "For") {
+      for (const it of await toIterableAsync(await this.evalExpr(node.iter, env))) {
+        this.tick();
+        if (node.targets.length === 1) env.define(node.targets[0], it);
+        else { const a = toIterableArray(it); node.targets.forEach((t, i) => env.define(t, a[i] ?? null)); }
+        for (const s of node.body) yield* this._execGen(s, env);
+      }
+      return;
+    }
+    if (node.type === "If") {
+      for (const br of node.branches) if (isTruthy(await this.evalExpr(br.cond, env))) { for (const s of br.body) yield* this._execGen(s, env); return; }
+      if (node.elseBody) for (const s of node.elseBody) yield* this._execGen(s, env);
+      return;
+    }
+    await this.execStmt(node, env);
+  }
+}
+
+/* ==========================================================================
+   7. PERSISTENCE (localStorage for user files & std/*.emc) + UI
+   ========================================================================== */
+
+const USER_KEY = "emc_v2_user_files";
+const STD_KEY = "emc_v2_std_files";
+
+const makeStore = (key, defaults) => {
+  let data = {};
+  try { data = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) { data = {}; }
+  for (const [k, v] of Object.entries(defaults)) if (!Object.prototype.hasOwnProperty.call(data, k)) data[k] = v;
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(data)); } catch (_) {} };
+  return {
+    list: () => Object.keys(data).sort(),
+    exists: p => Object.prototype.hasOwnProperty.call(data, p),
+    read: p => data[p] ?? "",
+    write: (p, c) => { data[p] = String(c); save(); },
+    remove: p => { delete data[p]; save(); },
+    reset: () => { data = Object.assign({}, defaults); save(); }
+  };
+};
+
+const userFs = makeStore(USER_KEY, { "demo_v2.emc": DEMO_V2, "test_stdlib.emc": TEST_STDLIB });
+const stdFs = makeStore(STD_KEY, STD_SOURCES);
+
+const el = id => document.getElementById(id);
+const editor = el("editor");
+const highlightCode = el("highlightCode");
+const gutter = el("gutter");
+const activeLineBg = el("activeLineBg");
+const consoleOut = el("consoleOut");
+const varsList = el("varsList");
+const inputBar = el("inputBar"), inputPrompt = el("inputPrompt"), inputField = el("inputField");
+const btnRun = el("btnRun"), btnStop = el("btnStop");
+
+let currentFile = "demo_v2.emc";
+let fontSize = 13.5;
+let activeInterp = null;
+let pendingInputResolve = null;
+
+function isStdFile(name) { return name.startsWith("std/"); }
+function readActive(name) { return isStdFile(name) ? stdFs.read(name) : userFs.read(name); }
+function writeActive(name, c) { if (isStdFile(name)) stdFs.write(name, c); else userFs.write(name, c); }
+
+function lineHeightFor(size) { return Math.round(size * 1.55); }
+function applyFontSize(size) {
+  fontSize = Math.max(10, Math.min(22, size));
+  document.documentElement.style.setProperty("--editor-size", fontSize + "px");
+  document.documentElement.style.setProperty("--editor-lh", lineHeightFor(fontSize) + "px");
+  updateEditorUI();
+}
+function getCursorInfo() {
+  const pos = editor.selectionStart || 0;
+  const up = editor.value.slice(0, pos).split("\n");
+  return { line: up.length, col: up[up.length - 1].length + 1 };
+}
+function updateEditorUI() {
+  const val = editor.value;
+  highlightCode.innerHTML = highlightEmc(val);
+  const lines = val.split("\n").length;
+  const { line, col } = getCursorInfo();
+  const lh = lineHeightFor(fontSize);
+  let gHtml = "";
+  for (let i = 1; i <= lines; i++) gHtml += `<div class="ln${i === line ? " active" : ""}">${i}</div>`;
+  gutter.innerHTML = gHtml;
+  activeLineBg.style.top = (12 + (line - 1) * lh) + "px";
+  el("statusCursor").textContent = `Ln ${line}, Col ${col}`;
+  el("statusState").textContent = `Listo · ${currentFile}`;
+}
+
+editor.addEventListener("input", updateEditorUI);
+editor.addEventListener("click", updateEditorUI);
+editor.addEventListener("keyup", updateEditorUI);
+editor.addEventListener("select", updateEditorUI);
+editor.addEventListener("keydown", e => {
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const s = editor.selectionStart, end = editor.selectionEnd;
+    editor.value = editor.value.slice(0, s) + "  " + editor.value.slice(end);
+    editor.selectionStart = editor.selectionEnd = s + 2;
+    updateEditorUI();
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    const s = editor.selectionStart, end = editor.selectionEnd;
+    const before = editor.value.slice(0, s);
+    const curLine = before.split("\n").pop();
+    const indent = (curLine.match(/^[ \t]*/) || [""])[0];
+    const extra = curLine.trimEnd().endsWith("{") ? "  " : "";
+    const ins = "\n" + indent + extra;
+    editor.value = before + ins + editor.value.slice(end);
+    editor.selectionStart = editor.selectionEnd = s + ins.length;
+    updateEditorUI();
+  } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    runCode();
+  }
+});
+
+// Symbol quick-insert bar
+const SYMBOLS = ["{", "}", "(", ")", "[", "]", "=", "+=", "~/", "//", "=>", ":", '"', "@", "*", "_", "__"];
+const symbolBar = el("symbolBar");
+SYMBOLS.forEach(sym => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = sym;
+  if (sym === "__") b.className = "native-sym";
+  b.addEventListener("click", () => {
+    const s = editor.selectionStart, end = editor.selectionEnd;
+    editor.value = editor.value.slice(0, s) + sym + editor.value.slice(end);
+    editor.selectionStart = editor.selectionEnd = s + sym.length;
+    editor.focus(); updateEditorUI();
+  });
+  symbolBar.appendChild(b);
+});
+
+el("btnFontDown").addEventListener("click", () => applyFontSize(fontSize - 1));
+el("btnFontUp").addEventListener("click", () => applyFontSize(fontSize + 1));
+
+function switchTab(name) {
+  document.querySelectorAll("#tabBar button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll("section.pane").forEach(p => {
+    if (p.id === "pane-editor" && window.innerWidth >= 900) return;
+    p.classList.toggle("active", p.id === "pane-" + name);
+  });
+}
+document.querySelectorAll("#tabBar button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+function logConsole(text, cls = "stdout") {
+  const div = document.createElement("div");
+  div.className = "line " + cls; div.textContent = text;
+  consoleOut.appendChild(div); consoleOut.scrollTop = consoleOut.scrollHeight;
+}
+inputBar.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!pendingInputResolve) return;
+  const val = inputField.value;
+  logConsole(`> ${val}`, "input-echo");
+  inputField.value = ""; inputBar.classList.remove("show");
+  const r = pendingInputResolve; pendingInputResolve = null; r(val);
+});
+
+function renderVars(env) {
+  varsList.innerHTML = "";
+  const entries = Object.entries(env.vars).filter(([k, v]) => !k.startsWith("__") && typeof v !== "function");
+  if (!entries.length) { varsList.innerHTML = '<div class="line sys">Sin variables globales de usuario.</div>'; return; }
+  for (const [k, v] of entries) {
+    const row = document.createElement("div"); row.className = "var-row";
+    row.innerHTML = `<span class="var-name"></span><span class="var-type"></span><span class="var-val"></span>`;
+    row.children[0].textContent = k;
+    row.children[1].textContent = emcType(v);
+    row.children[2].textContent = formatValue(v, true);
+    varsList.appendChild(row);
+  }
+}
+
+function openFile(name) {
+  currentFile = name;
+  el("currentFileBadge").textContent = name;
+  editor.value = readActive(name);
+  updateEditorUI();
+  renderFiles();
+  if (window.innerWidth < 900) switchTab("editor");
+}
+
+function renderFiles() {
+  const uList = el("userFilesList"); uList.innerHTML = "";
+  for (const name of userFs.list()) {
+    const div = document.createElement("div");
+    div.className = "file-item" + (name === currentFile ? " active" : "");
+    div.innerHTML = `<span>${name}</span><span class="meta">${userFs.read(name).length} B</span>`;
+    div.addEventListener("click", () => openFile(name));
+    uList.appendChild(div);
+  }
+  const sList = el("stdlibFilesList"); sList.innerHTML = "";
+  for (const mod of STD_AUDIT) {
+    const path = `std/${mod.name}.emc`;
+    const isPure = mod.bridges.length === 0;
+    const div = document.createElement("div");
+    div.className = "file-item" + (path === currentFile ? " active" : "");
+    div.innerHTML = `<span>${path}</span><span class="file-right"><span class="badge ${isPure ? "pure" : "bridge"}">${isPure ? "100% puro" : `puro + ${mod.bridges.length} __`}</span></span>`;
+    div.addEventListener("click", () => openFile(path));
+    sList.appendChild(div);
+  }
+}
+el("stdlibToggle").addEventListener("click", e => {
+  if (e.target.id === "btnResetStd") return;
+  const hide = el("stdlibFilesList").style.display !== "none";
+  el("stdlibFilesList").style.display = hide ? "none" : "block";
+  el("stdlibArrow").textContent = hide ? "▶" : "▼";
+});
+el("btnResetStd").addEventListener("click", e => {
+  e.stopPropagation();
+  stdFs.reset();
+  if (isStdFile(currentFile)) { editor.value = stdFs.read(currentFile); updateEditorUI(); }
+  renderFiles();
+  logConsole("Librerías std/*.emc restauradas a su versión original.", "ok");
+});
+
+function renderGuide() {
+  const wrap = el("guideList"); wrap.innerHTML = "";
+  // Audit table
+  const auditCard = document.createElement("div"); auditCard.className = "guide-card";
+  auditCard.innerHTML = `<h3>Auditoría: emc puro vs primitivas __</h3><p>Las 14 librerías corren como archivos reales <code>std/*.emc</code>. Los identificadores <code style="color:var(--syn-native)">__nativos</code> se resaltan en coral en el editor.</p>`;
+  const tbl = document.createElement("table"); tbl.className = "audit-table";
+  tbl.innerHTML = `<thead><tr><th>Módulo</th><th>Primitivas __</th></tr></thead><tbody>` +
+    STD_AUDIT.map(m => `<tr><td><b>std/${m.name}.emc</b></td><td>${m.bridges.length ? `<code>${m.bridges.join(", ")}</code>` : `<span class="pure-txt">0 (100% emc puro)</span>`}</td></tr>`).join("") +
+    `</tbody>`;
+  auditCard.appendChild(tbl);
+  wrap.appendChild(auditCard);
+
+  for (const g of GUIDE_SNIPPETS) {
+    const card = document.createElement("div"); card.className = "guide-card";
+    const h = document.createElement("h3"); h.textContent = g.title;
+    const p = document.createElement("p"); p.textContent = g.desc;
+    const pre = document.createElement("pre"); pre.textContent = g.code;
+    const acts = document.createElement("div"); acts.className = "guide-actions";
+    const bCopy = document.createElement("button"); bCopy.className = "sm"; bCopy.textContent = "Copiar";
+    bCopy.addEventListener("click", () => {
+      const ta = document.createElement("textarea"); ta.value = g.code; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove(); logConsole(`Copiado: ${g.title}`, "ok");
+    });
+    const bTry = document.createElement("button"); bTry.className = "sm primary"; bTry.textContent = "Probar";
+    bTry.addEventListener("click", () => { editor.value = g.code; updateEditorUI(); if (window.innerWidth < 900) switchTab("editor"); });
+    acts.append(bCopy, bTry); card.append(h, p, pre, acts); wrap.appendChild(card);
+  }
+}
+
+async function runCode(overrideSource = null, label = null) {
+  if (activeInterp) return;
+  const src = overrideSource !== null ? overrideSource : editor.value;
+  if (overrideSource === null) writeActive(currentFile, src);
+  renderFiles();
+  consoleOut.innerHTML = "";
+  switchTab("console");
+  btnRun.disabled = true; btnStop.disabled = false;
+  el("statusState").textContent = "Ejecutando...";
+  const t0 = performance.now();
+  const interp = new Interpreter({
+    print: (m, k) => logConsole(m, k),
+    clear: () => { consoleOut.innerHTML = ""; },
+    input: p => new Promise(res => { inputPrompt.textContent = p || "input:"; inputBar.classList.add("show"); inputField.focus(); pendingInputResolve = res; })
+  }, userFs, stdFs);
+  activeInterp = interp;
+  try {
+    await interp.run(src);
+    const ms = (performance.now() - t0).toFixed(1);
+    logConsole(`✓ Finalizado en ${ms} ms`, "ok");
+    el("statusState").textContent = `OK (${ms} ms) · ${label || currentFile}`;
+  } catch (e) {
+    const loc = e.line ? ` [Línea ${e.line}]` : "";
+    logConsole(`✗ Error${loc}: ${e.message}`, e instanceof EmcAbort ? "warn" : "error");
+    el("statusState").textContent = e instanceof EmcAbort ? "Detenido" : "Error";
+  } finally {
+    renderVars(interp.globalEnv); renderFiles();
+    inputBar.classList.remove("show");
+    activeInterp = null; pendingInputResolve = null;
+    btnRun.disabled = false; btnStop.disabled = true;
+  }
+}
+
+btnRun.addEventListener("click", () => runCode());
+el("btnTestAll").addEventListener("click", () => { openFile("test_stdlib.emc"); runCode(userFs.read("test_stdlib.emc"), "test_stdlib.emc"); });
+btnStop.addEventListener("click", () => {
+  if (activeInterp) activeInterp.aborted = true;
+  if (pendingInputResolve) { const r = pendingInputResolve; pendingInputResolve = null; inputBar.classList.remove("show"); r(""); }
+});
+el("btnClearConsole").addEventListener("click", () => { consoleOut.innerHTML = ""; });
+
+el("btnNewFile").addEventListener("click", () => {
+  const n = `archivo_${userFs.list().length + 1}.emc`;
+  userFs.write(n, `// ${n}\nwrite("Hola desde ${n}")\n`); openFile(n);
+});
+el("btnSaveFile").addEventListener("click", () => { writeActive(currentFile, editor.value); renderFiles(); logConsole(`Guardado: ${currentFile}`, "ok"); });
+el("btnRenameFile").addEventListener("click", () => {
+  if (isStdFile(currentFile)) { logConsole("No puedes renombrar módulos de std/.", "warn"); return; }
+  const nn = window.prompt("Nuevo nombre:", currentFile);
+  if (!nn || nn === currentFile) return;
+  const f = nn.endsWith(".emc") ? nn : nn + ".emc";
+  userFs.write(f, editor.value); userFs.remove(currentFile); openFile(f);
+});
+el("btnDuplicateFile").addEventListener("click", () => {
+  const base = currentFile.replace(/^std\//, "").replace(/\.emc$/, "");
+  const f = `${base}_copia.emc`;
+  userFs.write(f, editor.value); openFile(f);
+});
+el("btnDownloadFile").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([editor.value], { type: "text/plain;charset=utf-8" }));
+  a.download = currentFile.replace(/^std\//, ""); a.click(); URL.revokeObjectURL(a.href);
+});
+el("btnDeleteFile").addEventListener("click", () => {
+  if (isStdFile(currentFile)) { logConsole("Usa 'Resetear std/' para restaurar librerías.", "warn"); return; }
+  if (userFs.list().length <= 1) { logConsole("No puedes borrar el último archivo.", "warn"); return; }
+  userFs.remove(currentFile); openFile(userFs.list()[0]);
+});
+
+// Init
+editor.value = userFs.read(currentFile);
+el("currentFileBadge").textContent = currentFile;
+applyFontSize(fontSize);
+renderFiles();
+renderGuide();
+if (window.innerWidth >= 900) switchTab("console");
+logConsole("EMC Studio v2 listo — 14 librerías reales en std/*.emc + syntax highlighting.", "info");
+</script>
+</body>
+</html>
